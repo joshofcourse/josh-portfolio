@@ -1,0 +1,106 @@
+/* Page layouts (nav styles live in nav.css) */
+
+/* ---------- Work page: background takes each project's colour as you scroll ---------- */
+body {
+  background: var(--page-bg, var(--bg));
+  transition: background-color .7s cubic-bezier(0.168, 0.658, 0.377, 0.995), color .7s cubic-bezier(0.168, 0.658, 0.377, 0.995);
+}
+body.is-dark { color: #fff; }
+
+/* ---------- Work grid (Figma: 16px margins, 24px titles, 11px gutters) ---------- */
+.work { padding: 50vh 16px 160px; }
+.project + .project { margin-top: 260px; }
+/* List view (slider's picture button): no assets, titles close up into a list */
+html.is-list .project__grid { display: none; }
+html.is-list .project + .project { margin-top: 24px; }
+/* List view hover: the project's first asset floats under the mouse, above the other titles but
+   under the hovered one, warped while it moves (hero-warp style, driven by index.html) */
+.list-preview {
+  position: fixed; left: 0; top: 0; z-index: 2; width: 420px; pointer-events: none;
+  opacity: 0; transition: opacity .2s ease;
+  filter: url(#preview-warp);
+}
+html.is-list .project__title.is-previewing { position: relative; z-index: 3; }
+.list-preview.is-shown { opacity: 1; }
+.list-preview > * { display: block; width: 100%; height: auto; border-radius: 4px; }
+html:not(.is-list) .list-preview { display: none; }
+
+/* Title left; caption starts at the page's centre line plus half the 16px gutter, like the image columns, its last line on the title's baseline */
+.project__head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px;
+  align-items: last baseline; margin: 0 0 32px;
+}
+.project__head > :first-child { justify-self: start; }
+.project__caption, .project__agency { grid-row: 1; grid-column: 2; margin: 0; font: 400 24px/normal var(--font); }
+/* "With <agency>": same cell as the caption, hugging the right edge */
+.project__agency { justify-self: end; text-align: right; }
+@media (max-width: 700px) {
+  .project__head { grid-template-columns: 1fr; row-gap: 12px; }
+  .project__caption, .project__agency { grid-row: auto; grid-column: 1; }
+  .project__agency { justify-self: start; text-align: left; }
+}
+.project__title {
+  display: inline-block; margin: 0;
+  font: 400 80px/1 var(--font);
+  color: inherit; text-decoration: none;
+}
+
+.project__grid {
+  --cols: 4;
+  --gap: 8px; /* masonry.js reads this too */
+  /* Masonry (masonry.js deals assets into --cols columns, shortest first) */
+  display: flex; gap: var(--gap);
+  align-items: flex-start;
+}
+.mason__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+/* Half-width assets: two side by side in one column slot, or one alone on the left */
+.mason__pair { display: flex; gap: var(--gap); align-items: flex-start; }
+.mason__pair > * { flex: 0 0 calc((100% - var(--gap)) / 2); min-width: 0; }
+.project__asset { display: block; width: 100%; height: auto; border-radius: 4px; }
+
+/* ---------- Single project: full width, stacked; some assets half width, in pairs ---------- */
+/* Two-column grid, max 1200px, centred: assets span both columns unless tagged half width,
+   then two halves sit side by side in one row */
+.stack {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;
+  max-width: 1200px; margin-inline: auto; padding-top: 228px;
+}
+.stack > * { display: block; grid-column: span 2; width: 100%; height: auto; border-radius: 8px; }
+.stack > .is-half { grid-column: span 1; }
+.stack > .is-hidden { display: none; } /* hidden with the layout admin (shown faded while editing) */
+
+/* ---------- Project page: title, details and description (Figma: work single page) ---------- */
+.project-intro {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  max-width: 1200px; margin: 0 auto; padding-top: 152px; /* title's top 195px down the page */
+  font: 400 80px/1.2 var(--font);
+}
+.project-intro__title, .project-intro__year { margin: 0; font: inherit; }
+.project-intro__year { white-space: nowrap; }
+.project-intro + .stack { padding-top: 38px; }
+.stack > .project-text { border-radius: 0; font-family: var(--font); font-weight: 400; }
+.project-details {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 72px; /* four equal columns */
+  margin: 12px 0 42px; /* 28px below the asset above, 58px above the next (with the 16px gap) */
+  font-size: 17px; line-height: 1.2;
+}
+.project-details__label { margin: 0 0 12px; }
+.project-details ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.project-desc { max-width: 758px; margin: 42px 0; font-size: 24px; line-height: 1.3; }
+.project-desc p { margin: 0; }
+.project-desc p + p { margin-top: 1.3em; }
+@media (max-width: 1232px) { /* narrower than the 1200px column: the text keeps off the screen edges */
+  .project-intro { margin-inline: 16px; }
+  .stack > .project-text { padding-inline: 16px; }
+}
+@media (max-width: 700px) {
+  .project-intro { padding-top: 96px; font-size: 44px; }
+  .project-details { grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 24px; }
+  .project-desc { font-size: 19px; }
+}
+
+.missing { padding: 228px 16px; text-align: center; font: 400 16px/1.4 var(--font); }
+.missing a { color: inherit; }
+
+/* Leaving for a project page: the melt overlay is left out of the transition's snapshot */
+html.is-leaving .melt { display: none; }

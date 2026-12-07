@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project — Josh Portfolio</title>
+  <link rel="stylesheet" href="nav.css">
+  <link rel="stylesheet" href="site.css">
+  <!-- Don't paint until the script above #built has laid out the assets. Otherwise Chrome can show
+       the page before its first image exists, and the page transition has nothing to land on. -->
+  <link rel="expect" href="#built" blocking="render">
+  <script src="hero-warp.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-header__name" href="index.html">Josh Mann</a>
+  </header>
+  <div class="project-intro">
+    <h1 class="project-intro__title" id="title">&nbsp;</h1>
+    <p class="project-intro__year" id="year"></p>
+  </div>
+  <main class="stack" id="stack"></main>
+
+  <script src="projects.js"></script>
+  <script src="media.js"></script>
+  <script>
+    const slug = new URLSearchParams(location.search).get('p');
+    const p = window.PROJECTS.find(x => x.slug === slug);
+    const stack = document.getElementById('stack');
+    let heroEl = null; // the first asset: where the flight from the Work page lands
+    if (p) {
+      document.title = `${p.title} — Josh Portfolio`;
+      document.getElementById('title').textContent = p.title;
+      // Background: the project's own colour (the same one the Work page shows for it), with white
+      // text when it's dark. Set before the first paint, so it never flashes the default.
+      if (p.color) {
+        const lum = hex => {
+          const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        document.documentElement.style.background = p.color; // also behind overscroll
+        document.body.style.setProperty('--page-bg', p.color);
+        document.body.classList.toggle('is-dark', lum(p.color) < 0.22);
+      }
+      const first = p.assets.find(a => !a.hidden);
+      p.assets.forEach(a => {
+        const el = Media.el(a, p.title);
+        el.dataset.src = a.src; // used by the layout admin
+        if (a.half) el.classList.add('is-half');
+        if (a.hidden) el.classList.add('is-hidden'); // kept on the page so the layout admin can bring it back
+        if (a === first) {
+          // The page-transition partner of the asset you clicked on the Work page
+          el.style.viewTransitionName = 'hero';
+          heroEl = el;
+          if (el.tagName === 'IMG') { el.loading = 'eager'; el.fetchPriority = 'high'; }
+          else el.preload = 'auto'; // a video: start fetching frames right away so it has one when the transition lands
+        }
+        stack.append(el);
+      });
+    } else {
+      document.getElementById('title').textContent = 'Not found';
+      stack.className = 'missing';
+      stack.innerHTML = '<a href="index.html">Back to work</a>';
+    }
+    // Contextual control picked up by nav.js: a back button beside the hamburger
+    window.navBack = { href: 'index.html' };
+
+    // Project details (Figma: work single page). The year sits opposite the title; "The work / My
+    // focus / The crew" goes after the first row of assets and the description after the second.
+    // Content comes from assets/details.json (placeholders where it's still empty).
+    if (p && p.details) {
+      const d = p.details;
+      document.getElementById('year').textContent = d.year;
+      const list = (label, items, cls) => {
+        const col = document.createElement('div');
+        col.className = 'project-details__col ' + cls;
+        const h = document.createElement('p');
+        h.className = 'project-details__label';
+        h.textContent = label;
+        const ul = document.createElement('ul');
+        for (const it of items) { const li = document.createElement('li'); li.textContent = it; ul.append(li); }
+        col.append(h, ul);
+        return col;
+      };
+      const details = document.createElement('section');
+      details.className = 'project-text project-details';
+      details.append(list('The work:', d.work, 'is-work'), list('My focus:', d.focus, 'is-focus'), list('Our crew:', d.crew, 'is-crew'), list('Their crew:', d.clients || [], 'is-clients'));
+      const desc = document.createElement('section');
+      desc.className = 'project-text project-desc';
+      for (const para of d.description) { const el = document.createElement('p'); el.textContent = para; desc.append(el); }
+
+      // A "row" is one full-width asset, or two half-width ones side by side
+      const placeText = () => {
+        details.remove(); desc.remove();
+        if (document.documentElement.classList.contains('ly-editing')) return; // out of the layout admin's way
+        const els = [...stack.children].filter(el => el.dataset.src && !el.classList.contains('is-hidden'));
+        const rowEnds = [];
+        for (let i = 0; i < els.length; i++) {
+          if (els[i].classList.contains('is-half') && els[i + 1] && els[i + 1].classList.contains('is-half')) i++;
+          rowEnds.push(els[i]);
+        }
+        const after = (block, el) => el ? el.after(block) : stack.append(block);
+        after(details, rowEnds[0]);
+        after(desc, rowEnds[1] || rowEnds[0]);
+        if (!rowEnds[1]) details.after(desc);
+      };
+      placeText();
+      // Re-place after the layout admin opens or closes (it reorders the assets)
+      let editing = false;
+      new MutationObserver(() => {
+        const now = document.documentElement.classList.contains('ly-editing');
+        if (now !== editing) { editing = now; setTimeout(placeText); }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // Going back to the Work page: the asset you're looking at (not always the first) is the one
+    // that flies back, to its own spot in the Work grid. The back button first scrolls it to the
+    // middle of the screen; the browser's own back button skips the scroll but flies it the same.
+    const onScreen = () => {
+      const mid = innerHeight / 2;
+      let best = null, bestD = Infinity;
+      for (const el of stack.children) {
+        if (!el.dataset.src || el.classList.contains('is-hidden')) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.height) continue;
+        const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (d < bestD) { bestD = d; best = el; }
+      }
+      return best;
+    };
+    let backHero = null, leaving = false;
+    const easeInOutQuart = t => t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+    window.navBack.prepare = () => new Promise(resolve => {
+      if (leaving) return; // already on its way back
+      leaving = true;
+      backHero = onScreen();
+      const frame = () => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 100); });
+      const settle = async () => { await frame(); await frame(); resolve(); };
+      if (!backHero) return resolve();
+      const r = backHero.getBoundingClientRect();
+      const from = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      const to = Math.min(max, Math.max(0, from + r.top + r.height / 2 - innerHeight / 2));
+      const dist = Math.abs(to - from);
+      if (dist < 4 || matchMedia('(prefers-reduced-motion: reduce)').matches) return settle();
+      const dur = Math.min(900, 350 + dist * 0.3), t0 = performance.now();
+      (function step(now) {
+        const t = Math.min(1, (now - t0) / dur);
+        scrollTo(0, from + (to - from) * easeInOutQuart(t));
+        if (t < 1) requestAnimationFrame(step); else settle();
+      })(t0);
+    });
+    const isWork = url => {
+      try { const u = new URL(url, location.href); return u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname); }
+      catch { return false; }
+    };
+    const listView = () => sessionStorage.getItem('work-list') === '1';
+    const nameHero = el => {
+      stack.querySelectorAll('[style*="view-transition-name"]').forEach(x => (x.style.viewTransitionName = ''));
+      if (el) el.style.viewTransitionName = 'hero';
+    };
+    addEventListener('pageswap', e => {
+      if (!e.viewTransition || !e.activation || !isWork(e.activation.entry.url)) return;
+      if (listView()) { nameHero(null); return; } // the Work page is a list: no image to fly back to
+      const el = backHero || onScreen();
+      if (!el) return;
+      nameHero(el);
+      sessionStorage.setItem('backHero', JSON.stringify({ slug, src: el.dataset.src })); // the Work page lands it
+    });
+    // Restored from the back/forward cache: ready to go back again, first asset named as on arrival
+    addEventListener('pageshow', e => { leaving = false; backHero = null; if (e.persisted) nameHero(heroEl); });
+    // Arriving from the Work page, by click or by the browser's forward button: always at the top,
+    // so the first asset is on screen for the flight to land on (forward would otherwise put you
+    // back where you'd scrolled to, with the first asset off screen)
+    history.scrollRestoration = 'manual';
+    addEventListener('pagereveal', e => {
+      const act = window.navigation && navigation.activation;
+      if (!act || !act.from || !isWork(act.from.url)) return;
+      scrollTo(0, 0);
+      // From the list view only the hover image flies in (when the project was opened through it)
+      const flew = sessionStorage.getItem('listFly') === slug;
+      sessionStorage.removeItem('listFly');
+      nameHero(listView() && !flew ? null : heroEl);
+    });
+  </script>
+  <div id="built" hidden></div><!-- the page waits for this before its first paint (see <head>) -->
+  <script src="melt.js"></script>
+  <script src="notes.js"></script>
+  <script src="layout.js"></script>
+  <script src="warp.js"></script>
+  <script src="nav.js"></script>
+</body>
+</html>

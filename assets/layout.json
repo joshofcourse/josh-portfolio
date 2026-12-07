@@ -1,0 +1,344 @@
+{
+  "koala": {
+    "order": [
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/Koala_LogoReveal.mp4",
+      "assets/koala/koala-01.webp",
+      "assets/koala/koala-1.webp",
+      "assets/koala/koala-02.webp",
+      "assets/koala/koala-04.webp",
+      "assets/koala/thumb.webp",
+      "assets/koala/koala-a03.webp",
+      "assets/koala/koala-a06.webp",
+      "assets/koala/koala-a07.webp",
+      "assets/koala/koala-05.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-2.mp4",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-3.mp4",
+      "assets/koala/koala-b01.webp",
+      "assets/koala/koala-b02.webp",
+      "assets/koala/koala-b03.webp",
+      "assets/koala/koala-b04.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/joey-surf-sm.mp4"
+    ],
+    "half": [
+      "assets/koala/thumb.webp",
+      "assets/koala/koala-a06.webp",
+      "assets/koala/koala-a07.webp"
+    ],
+    "hidden": [
+      "assets/koala/thumb.webp",
+      "assets/koala/koala-a03.webp",
+      "assets/koala/koala-05.webp"
+    ]
+  },
+  "lovers-by-shan": {
+    "order": [
+      "assets/lovers-by-shan/thumb.webp",
+      "assets/lovers-by-shan/Hero.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Shan+Boodram/kissing.mp4",
+      "assets/lovers-by-shan/1.webp",
+      "assets/lovers-by-shan/shan-logo.gif",
+      "assets/lovers-by-shan/4.webp",
+      "assets/lovers-by-shan/15.webp",
+      "assets/lovers-by-shan/3.webp",
+      "assets/lovers-by-shan/5.webp",
+      "assets/lovers-by-shan/7.webp",
+      "assets/lovers-by-shan/14.webp",
+      "assets/lovers-by-shan/shan-ui.webp",
+      "assets/lovers-by-shan/8.webp",
+      "assets/lovers-by-shan/10.webp",
+      "assets/lovers-by-shan/12.webp",
+      "assets/lovers-by-shan/9.webp",
+      "assets/lovers-by-shan/13.webp",
+      "assets/lovers-by-shan/11.webp"
+    ],
+    "half": [
+      "assets/lovers-by-shan/7.webp",
+      "assets/lovers-by-shan/14.webp"
+    ],
+    "hidden": [
+      "assets/lovers-by-shan/thumb.webp",
+      "assets/lovers-by-shan/5.webp",
+      "assets/lovers-by-shan/13.webp"
+    ]
+  },
+  "mark-manson": {
+    "order": [
+      "assets/mark-manson/eor-book.gif",
+      "assets/mark-manson/thumb.webp",
+      "assets/mark-manson/62x.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Mark+Manson/vid-lg.mp4",
+      "assets/mark-manson/72x.webp",
+      "assets/mark-manson/Frame 4273234382x.webp",
+      "assets/mark-manson/92x.webp",
+      "assets/mark-manson/82x.webp",
+      "assets/mark-manson/9.webp",
+      "assets/mark-manson/10.webp",
+      "assets/mark-manson/Frame 4273234372x.webp",
+      "assets/mark-manson/fg.webp",
+      "assets/mark-manson/Frame 10123183292x.webp",
+      "assets/mark-manson/112x.webp",
+      "assets/mark-manson/122x.webp",
+      "assets/mark-manson/330.webp",
+      "assets/mark-manson/Frame 1012318327.webp",
+      "assets/mark-manson/15.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Mark+Manson/201.mp4",
+      "assets/mark-manson/13.webp",
+      "assets/mark-manson/14.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Mark+Manson/solved-tool.mp4",
+      "assets/mark-manson/solved-1.gif",
+      "assets/mark-manson/18.webp",
+      "assets/mark-manson/19.webp",
+      "assets/mark-manson/20.webp"
+    ],
+    "half": [
+      "assets/mark-manson/9.webp",
+      "assets/mark-manson/10.webp",
+      "assets/mark-manson/330.webp",
+      "assets/mark-manson/Frame 1012318327.webp"
+    ],
+    "hidden": []
+  },
+  "sophia-amoruso": {
+    "order": [
+      "assets/sophia-amoruso/thumb.webp",
+      "assets/sophia-amoruso/phones.webp",
+      "assets/sophia-amoruso/story-desk.webp",
+      "assets/sophia-amoruso/hero-desk.webp",
+      "assets/sophia-amoruso/bio-desk.webp",
+      "assets/sophia-amoruso/macbooks.webp",
+      "assets/sophia-amoruso/press-desk.webp",
+      "assets/sophia-amoruso/brand-text.webp",
+      "assets/sophia-amoruso/photo.webp",
+      "assets/sophia-amoruso/resources-desk.webp",
+      "assets/sophia-amoruso/story-ui.webp",
+      "assets/sophia-amoruso/bc-macs.webp",
+      "assets/sophia-amoruso/bc-about.webp",
+      "assets/sophia-amoruso/bc-cta.webp",
+      "assets/sophia-amoruso/bc-phones.webp"
+    ],
+    "half": [
+      "assets/sophia-amoruso/brand-text.webp",
+      "assets/sophia-amoruso/photo.webp"
+    ],
+    "hidden": []
+  },
+  "contrarian-thinking": {
+    "order": [
+      "assets/contrarian-thinking/ct-export 16.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Contrarian+Thinking/code-video.mp4",
+      "assets/contrarian-thinking/ct-export 4.webp",
+      "assets/contrarian-thinking/ct-export 8.webp",
+      "assets/contrarian-thinking/ct-export 10.webp",
+      "assets/contrarian-thinking/ct-export 6.webp",
+      "assets/contrarian-thinking/thumb.gif",
+      "assets/contrarian-thinking/ct-gif-words.gif",
+      "assets/contrarian-thinking/ct-export 11.webp",
+      "assets/contrarian-thinking/ct-cowbow.webp",
+      "assets/contrarian-thinking/ct-export 15.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Contrarian+Thinking/ct-video-1.mp4",
+      "assets/contrarian-thinking/ct-export 14.webp",
+      "assets/contrarian-thinking/ct-export-mac-14.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Contrarian+Thinking/ct-video-2.mp4",
+      "assets/contrarian-thinking/ui-snips.webp",
+      "assets/contrarian-thinking/ct-export 7.webp",
+      "assets/contrarian-thinking/ct-export 17.webp",
+      "assets/contrarian-thinking/ct-export 18.webp",
+      "assets/contrarian-thinking/ct-export 12.webp",
+      "assets/contrarian-thinking/ct-export 13.webp",
+      "assets/contrarian-thinking/ct-export 19.webp"
+    ],
+    "half": [
+      "assets/contrarian-thinking/thumb.gif",
+      "assets/contrarian-thinking/ct-gif-words.gif",
+      "assets/contrarian-thinking/ct-export 12.webp",
+      "assets/contrarian-thinking/ct-export 13.webp"
+    ],
+    "hidden": [
+      "assets/contrarian-thinking/ct-cowbow.webp",
+      "assets/contrarian-thinking/ct-export 12.webp",
+      "assets/contrarian-thinking/ct-export 13.webp"
+    ]
+  },
+  "arcteryx-rebird": {
+    "order": [
+      "https://storage.googleapis.com/studio-mann/Videos/Arc'teryx/ReBird_Open.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Arc'teryx/ReBird-Featured-square.mp4",
+      "assets/arcteryx-rebird/arc-export-2.jpg",
+      "https://storage.googleapis.com/studio-mann/Videos/Arc'teryx/ReBird_Story_1.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Arc'teryx/ReBird_Accordion_1.mp4",
+      "assets/arcteryx-rebird/featured_arc-feat.jpg",
+      "https://storage.googleapis.com/studio-mann/Videos/Arc'teryx/panel1_desktop_arcteryx-rebird.mp4",
+      "assets/arcteryx-rebird/arc-export-6.jpg",
+      "assets/arcteryx-rebird/arc-export-4.jpg",
+      "assets/arcteryx-rebird/arc-export-1.jpg",
+      "assets/arcteryx-rebird/arc-export-5.jpg"
+    ],
+    "half": [
+      "https://storage.googleapis.com/studio-mann/Videos/Arc'teryx/ReBird-Featured-square.mp4",
+      "assets/arcteryx-rebird/arc-export-2.jpg",
+      "assets/arcteryx-rebird/arc-export-1.jpg"
+    ],
+    "hidden": [
+      "assets/arcteryx-rebird/featured_arc-feat.jpg",
+      "assets/arcteryx-rebird/arc-export-1.jpg"
+    ]
+  },
+  "pure-sunfarms": {
+    "order": [
+      "assets/pure-sunfarms/psf-export-2.jpg",
+      "assets/pure-sunfarms/psf-export-5.jpg",
+      "assets/pure-sunfarms/psf-export-1.jpg",
+      "assets/pure-sunfarms/featured_psf-export-24-p-1600.jpeg",
+      "assets/pure-sunfarms/featured_psf-export-24-p-1600-p-500.jpeg",
+      "assets/pure-sunfarms/psf-export-6.jpg",
+      "assets/pure-sunfarms/psf-export-21.jpg",
+      "assets/pure-sunfarms/psf-export-22.jpg",
+      "assets/pure-sunfarms/psf-export-11.jpg",
+      "assets/pure-sunfarms/psf-export-12.jpg",
+      "assets/pure-sunfarms/psf-export-13.jpg",
+      "assets/pure-sunfarms/psf-export-24.jpg",
+      "assets/pure-sunfarms/psf-export-25.jpg",
+      "assets/pure-sunfarms/psf-export-7.jpg",
+      "assets/pure-sunfarms/psf-export-8.jpg",
+      "assets/pure-sunfarms/psf-export-9.jpg",
+      "assets/pure-sunfarms/psf-export-10.jpg",
+      "assets/pure-sunfarms/psf-export-16.jpg",
+      "assets/pure-sunfarms/psf-export-17.jpg",
+      "assets/pure-sunfarms/psf-export-18.jpg",
+      "assets/pure-sunfarms/psf-export-19.jpg",
+      "assets/pure-sunfarms/psf-export-14.jpg",
+      "assets/pure-sunfarms/psf-export-15.jpg",
+      "assets/pure-sunfarms/psf-export-3.jpg",
+      "assets/pure-sunfarms/psf-export-4.jpg"
+    ],
+    "half": [
+      "assets/pure-sunfarms/featured_psf-export-24-p-1600.jpeg",
+      "assets/pure-sunfarms/featured_psf-export-24-p-1600-p-500.jpeg",
+      "assets/pure-sunfarms/psf-export-24.jpg",
+      "assets/pure-sunfarms/psf-export-25.jpg",
+      "assets/pure-sunfarms/psf-export-7.jpg",
+      "assets/pure-sunfarms/psf-export-8.jpg",
+      "assets/pure-sunfarms/psf-export-9.jpg",
+      "assets/pure-sunfarms/psf-export-10.jpg",
+      "assets/pure-sunfarms/psf-export-14.jpg",
+      "assets/pure-sunfarms/psf-export-15.jpg"
+    ],
+    "hidden": [
+      "assets/pure-sunfarms/featured_psf-export-24-p-1600.jpeg",
+      "assets/pure-sunfarms/featured_psf-export-24-p-1600-p-500.jpeg"
+    ]
+  },
+  "6ix-sigma": {
+    "order": [
+      "assets/6ix-sigma/featured_6ix 5.jpg",
+      "https://storage.googleapis.com/studio-mann/Videos/6ix%20Sigma/6ix-feat_1.mp4",
+      "assets/6ix-sigma/6-1.jpg",
+      "assets/6ix-sigma/6-2.jpg",
+      "assets/6ix-sigma/Sig-mac.jpg",
+      "assets/6ix-sigma/6-3.jpg",
+      "assets/6ix-sigma/sig-phone-2.jpg",
+      "assets/6ix-sigma/sig-phone.jpg",
+      "assets/6ix-sigma/6-4.jpg",
+      "assets/6ix-sigma/6ix 3.jpg"
+    ],
+    "half": [
+      "assets/6ix-sigma/featured_6ix 5.jpg",
+      "https://storage.googleapis.com/studio-mann/Videos/6ix%20Sigma/6ix-feat_1.mp4",
+      "assets/6ix-sigma/sig-phone-2.jpg",
+      "assets/6ix-sigma/sig-phone.jpg"
+    ],
+    "hidden": [
+      "assets/6ix-sigma/6ix 3.jpg"
+    ]
+  },
+  "integrative-naturopathic": {
+    "order": [
+      "assets/integrative-naturopathic/featured_int-feat.jpg",
+      "assets/integrative-naturopathic/integrative-pattern-19.svg",
+      "assets/integrative-naturopathic/integrative-42.jpeg",
+      "assets/integrative-naturopathic/integrative-15.svg",
+      "assets/integrative-naturopathic/integrative-44.jpeg",
+      "assets/integrative-naturopathic/integrative-6.jpeg",
+      "assets/integrative-naturopathic/IHA-C1_3063.jpeg",
+      "assets/integrative-naturopathic/integrative-18.svg",
+      "assets/integrative-naturopathic/integrative-16.svg",
+      "assets/integrative-naturopathic/integrative-17.svg",
+      "assets/integrative-naturopathic/integrative-5.jpeg",
+      "assets/integrative-naturopathic/integrative-33.jpeg",
+      "assets/integrative-naturopathic/integrative-32.jpeg",
+      "assets/integrative-naturopathic/integrative-41.jpeg",
+      "assets/integrative-naturopathic/integrative-40.jpeg",
+      "assets/integrative-naturopathic/int-export-1.jpeg",
+      "assets/integrative-naturopathic/int-export-6.jpeg",
+      "assets/integrative-naturopathic/int-export-8.jpeg",
+      "assets/integrative-naturopathic/int-export-9.jpeg",
+      "assets/integrative-naturopathic/int-export-5.jpeg",
+      "assets/integrative-naturopathic/int-export-7.jpeg",
+      "assets/integrative-naturopathic/int-export-3.jpeg",
+      "assets/integrative-naturopathic/int-export-4.jpeg",
+      "assets/integrative-naturopathic/int-export-2.jpeg"
+    ],
+    "half": [
+      "assets/integrative-naturopathic/featured_int-feat.jpg",
+      "assets/integrative-naturopathic/integrative-6.jpeg",
+      "assets/integrative-naturopathic/IHA-C1_3063.jpeg",
+      "assets/integrative-naturopathic/integrative-16.svg",
+      "assets/integrative-naturopathic/integrative-17.svg",
+      "assets/integrative-naturopathic/integrative-33.jpeg",
+      "assets/integrative-naturopathic/integrative-32.jpeg",
+      "assets/integrative-naturopathic/integrative-41.jpeg",
+      "assets/integrative-naturopathic/integrative-40.jpeg",
+      "assets/integrative-naturopathic/int-export-8.jpeg",
+      "assets/integrative-naturopathic/int-export-9.jpeg",
+      "assets/integrative-naturopathic/int-export-3.jpeg",
+      "assets/integrative-naturopathic/int-export-4.jpeg"
+    ],
+    "hidden": [
+      "assets/integrative-naturopathic/featured_int-feat.jpg"
+    ]
+  },
+  "fluxwerx-illumination": {
+    "order": [
+      "https://storage.googleapis.com/studio-mann/Videos/Fluxwerx/Fluxwerx-Landing.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Fluxwerx/flux-featured.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Fluxwerx/fluxwerx-croll_2.mp4",
+      "assets/fluxwerx-illumination/fluxwerx-2.jpg",
+      "assets/fluxwerx-illumination/flux-1.jpg",
+      "assets/fluxwerx-illumination/featured_flux-feat.jpg",
+      "assets/fluxwerx-illumination/flux-3.jpg",
+      "assets/fluxwerx-illumination/flux-4.jpg",
+      "assets/fluxwerx-illumination/fluxwerx-4.jpg",
+      "assets/fluxwerx-illumination/fluxwerx-5.jpg",
+      "assets/fluxwerx-illumination/flux-2.jpg",
+      "assets/fluxwerx-illumination/fluxwerx-13.jpg",
+      "assets/fluxwerx-illumination/fluxwerx-11.jpg"
+    ],
+    "half": [
+      "assets/fluxwerx-illumination/featured_flux-feat.jpg"
+    ],
+    "hidden": [
+      "https://storage.googleapis.com/studio-mann/Videos/Fluxwerx/flux-featured.mp4",
+      "assets/fluxwerx-illumination/featured_flux-feat.jpg"
+    ]
+  },
+  "museum-house": {
+    "order": [
+      "https://storage.googleapis.com/studio-mann/Videos/Museum%20House/mh-frye.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Museum%20House/-%20MM%20Mobile.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Museum%20House/museum-featured.mp4",
+      "assets/museum-house/mh-1.jpg",
+      "assets/museum-house/mh-2.jpg",
+      "assets/museum-house/mh-3.jpg",
+      "assets/museum-house/mh-5.jpg",
+      "assets/museum-house/featured_mh-feat.jpg",
+      "assets/museum-house/mh-4.jpg"
+    ],
+    "half": [
+      "https://storage.googleapis.com/studio-mann/Videos/Museum%20House/-%20MM%20Mobile.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Museum%20House/museum-featured.mp4",
+      "assets/museum-house/mh-5.jpg",
+      "assets/museum-house/featured_mh-feat.jpg"
+    ],
+    "hidden": []
+  }
+}

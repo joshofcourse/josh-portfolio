@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experiments — Josh Portfolio</title>
+  <link rel="stylesheet" href="nav.css">
+  <style>
+    :root { --bg: #1d1d1f; }
+    html, body { height: 100%; overflow: hidden; background: #1d1d1f; color: #fff; }
+    body { padding-bottom: 0; }
+    .site-header { position: fixed; left: 0; right: 0; }
+
+    /* The spiral: cards wind down a vertical helix; scrolling moves along it forever and warps it */
+    .exp-view { position: fixed; inset: 0; overflow: hidden; touch-action: none; perspective: 1600px; }
+    .exp-view.is-warping { filter: url(#spiral-warp); }
+    .exp-canvas { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+      will-change: transform; transition: opacity .5s ease; }
+    html.exp-open .exp-canvas { opacity: .15; }
+
+    .exp-item { position: absolute; display: block; color: inherit; text-decoration: none; width: 300px;
+      backface-visibility: visible; }
+    .exp-item__drift { display: block; }
+    .exp-item__media { display: block; width: 100%; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.06);
+      transition: transform .4s cubic-bezier(.22,1,.36,1); }
+    .exp-item:hover .exp-item__media { transform: scale(1.04); }
+    .exp-item__media.is-hidden { visibility: hidden; }
+    .exp-item__title { display: block; margin-top: 10px; font-size: 15px; line-height: 1.2; }
+
+    .exp-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .exp-media--bg { isolation: isolate; }
+    .exp-media--bg > .exp-media { mix-blend-mode: multiply; }
+    .exp-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+      background: #2c2c2e; color: rgba(255,255,255,.4); font-size: 13px; }
+
+    /* The open state: the thumbnail flies to the centre, the text box sits over its corner */
+    .exp-backdrop { position: fixed; inset: 0; z-index: 940; display: none; cursor: pointer; }
+    html.exp-open .exp-backdrop { display: block; }
+    .exp-fly { position: fixed; z-index: 950; border-radius: 8px; overflow: hidden; filter: url(#exp-warp);
+      pointer-events: none; }
+    .exp-panel { position: fixed; z-index: 960; box-sizing: border-box; width: 380px; max-width: calc(100vw - 32px);
+      padding: 20px 22px 22px; border-radius: 8px; background: rgba(255,255,255,.6); color: #000;
+      -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
+      opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .5s cubic-bezier(.22,1,.36,1);
+      pointer-events: none; }
+    .exp-panel.is-on { opacity: 1; transform: none; pointer-events: auto; }
+    .exp-panel__title { margin: 0 0 12px; font-size: 24px; line-height: 1.2; font-weight: 400; }
+    .exp-panel__text p { margin: 0 0 10px; font-size: 16px; line-height: 1.35; }
+    .exp-panel__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 15px; }
+    .exp-panel__link { color: inherit; }
+    .exp-panel__link.is-soon { opacity: .45; }
+    .exp-panel__close { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; opacity: .6; }
+    .exp-panel__close:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-header__name" href="index.html">Josh Mann</a>
+    <h1 class="page-title">Experiments</h1>
+  </header>
+
+  <div class="exp-view"><div class="exp-canvas"></div></div>
+  <div class="exp-backdrop"></div>
+  <aside class="exp-panel" data-cnav-avoid aria-live="polite"></aside>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="spiral-warp" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.003 0.014" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="exp-warp" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.012" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <script src="experiments.js"></script>
+  <script>
+  (() => {
+    const items = window.EXPERIMENTS || [];
+    const view = document.querySelector('.exp-view');
+    const canvas = document.querySelector('.exp-canvas');
+    const backdrop = document.querySelector('.exp-backdrop');
+    const panel = document.querySelector('.exp-panel');
+    const warp = document.querySelector('#exp-warp feDisplacementMap');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const EDGE = 0.16;     // edge zone, as a share of the viewport, where panning starts
+    const MAX_SPEED = 16;  // px per frame at the very edge
+    const FLY_MS = 1000;
+    const WARP_PEAK = 120;
+    const easeInOutQuint = t => t < .5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2;
+
+    // ---- Build the items ----
+    function mediaFor(it) {
+      const t = it.thumb;
+      if (!t) {
+        const ph = document.createElement('span');
+        ph.className = 'exp-placeholder';
+        ph.textContent = 'Image to come';
+        return ph;
+      }
+      const el = document.createElement(t.type === 'video' ? 'video' : 'img');
+      el.className = 'exp-media';
+      if (t.type === 'video') Object.assign(el, { muted: true, loop: true, autoplay: true, playsInline: true });
+      else el.alt = '';
+      el.src = t.src;
+      if (!t.bg) return el;
+      // A white-backed render laid over a colour: multiply turns its white into the background
+      const wrap = document.createElement('span');
+      wrap.className = 'exp-media exp-media--bg';
+      wrap.style.background = t.bg;
+      el.style.mixBlendMode = 'multiply';
+      wrap.appendChild(el);
+      return wrap;
+    }
+    const ratioOf = it => it.thumb && it.thumb.w ? it.thumb.w / it.thumb.h : (it.ratio || 16 / 10);
+
+    // ---- The spiral ----
+    // A pool of cards is recycled up and down the helix. The pool size is a multiple of the
+    // number of experiments, so each card always shows the same experiment as it wraps.
+    const PER_TURN = 6;               // cards per full turn
+    const STEP = 360 / PER_TURN;      // degrees between cards
+    const PITCH = 120;                // px the helix drops per card
+    const CARD_W = 300;
+    const RADIUS = 430;
+    const POOL = items.length ? items.length * Math.ceil(14 / items.length) : 0;
+    const nodes = [];
+    for (let j = 0; j < POOL; j++) {
+      const it = items[j % items.length];
+      const a = document.createElement('a');
+      a.className = 'exp-item';
+      a.href = '#' + it.slug;
+      a.style.left = -CARD_W / 2 + 'px';
+      a.style.top = -CARD_W / ratioOf(it) / 2 + 'px';
+      const drift = document.createElement('span');
+      drift.className = 'exp-item__drift';
+      const box = document.createElement('span');
+      box.className = 'exp-item__media';
+      box.style.aspectRatio = ratioOf(it);
+      box.appendChild(mediaFor(it));
+      a.setAttribute('aria-label', it.title);
+      drift.append(box);
+      a.appendChild(drift);
+      canvas.appendChild(a);
+      const n = { it, a, drift, box, j, slot: j };
+      a.addEventListener('click', e => { e.preventDefault(); open(n); });
+      nodes.push(n);
+    }
+
+    // ---- Moving along it ----
+    const IDLE = 0.0025;        // slots per frame when left alone
+    const FRICTION = 0.92;
+    const WARP_SCROLL = 150;    // warp at full scroll speed
+    const warpScroll = document.querySelector('#spiral-warp feDisplacementMap');
+    let pos = 0, vel = 0, warpNow = 0, opened = null, tiltX = 0, tiltY = 0, mx = 0, my = 0;
+    const push = d => { if (!opened) vel = Math.max(-0.6, Math.min(0.6, vel + d)); };
+    view.addEventListener('wheel', e => { e.preventDefault(); push((e.deltaY + e.deltaX) * 0.0016); }, { passive: false });
+    addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') push(0.12);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') push(-0.12);
+    });
+    // Touch: drag to move along the spiral
+    let drag = null;
+    view.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') drag = { y: e.clientY }; });
+    addEventListener('pointermove', e => {
+      mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5;
+      if (!drag || opened) return;
+      const d = (drag.y - e.clientY) / PITCH;
+      drag.y = e.clientY;
+      pos += d; vel = d;
+    });
+    addEventListener('pointerup', () => { drag = null; });
+
+    let last = performance.now();
+    function frame(now) {
+      const k = Math.min(4, (now - last) / 16.67); // frames' worth of time passed, so easing keeps real time
+      last = now;
+      if (!opened) {
+        pos += (vel + (still ? 0 : IDLE)) * k;
+        vel *= FRICTION ** k;
+        if (Math.abs(vel) < 0.0004) vel = 0;
+      }
+      // Warp follows scroll speed, then eases back to nothing once it stops
+      const want = still || opened ? 0 : Math.min(1, Math.abs(vel) / 0.25) * WARP_SCROLL;
+      warpNow += (want - warpNow) * (1 - (1 - (want > warpNow ? 0.3 : 0.06)) ** k);
+      if (warpNow < 0.3) warpNow = 0;
+      view.classList.toggle('is-warping', warpNow > 0);
+      warpScroll.setAttribute('scale', warpNow.toFixed(2));
+
+      tiltX += (-4 - my * 6 - tiltX) * 0.05;
+      tiltY += (mx * 10 - tiltY) * 0.05;
+      canvas.style.transform = `translateZ(${-RADIUS}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      for (const n of nodes) {
+        // The slot this card sits in: the one in its cycle nearest the current position
+        n.slot = n.j + POOL * Math.round((pos - n.j) / POOL);
+        const d = n.slot - pos;               // slots away from the front-centre
+        const deg = d * STEP;
+        n.a.style.transform = `translateY(${d * PITCH}px) rotateY(${deg}deg) translateZ(${RADIUS}px)`;
+        const face = Math.cos((deg + tiltY) * Math.PI / 180);
+        const edge = Math.max(0, 1 - Math.abs(d) / (POOL / 2)); // fade out at the ends of the pool
+        n.a.style.opacity = ((0.15 + 0.85 * ((face + 1) / 2) ** 2) * Math.min(1, edge * 2.5)).toFixed(3);
+        n.a.style.pointerEvents = face > 0.3 && edge > 0.3 ? '' : 'none';
+        n.a.style.zIndex = Math.round(face * 100) + 100;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // ---- Open / close ----
+    let fly = null, anim = 0;
+
+    function targetRect(ratio) {
+      const maxW = Math.min(innerWidth * 0.62, 1000), maxH = innerHeight * 0.62;
+      let w = maxW, h = w / ratio;
+      if (h > maxH) { h = maxH; w = h * ratio; }
+      return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h };
+    }
+    const place = (el, r) => Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const lerpRect = (a, b, e) => ({ left: a.left + (b.left - a.left) * e, top: a.top + (b.top - a.top) * e,
+      width: a.width + (b.width - a.width) * e, height: a.height + (b.height - a.height) * e });
+
+    // Moves the clone between two rects with the quint ease, warping to its peak halfway
+    function flight(from, to, done) {
+      cancelAnimationFrame(anim);
+      const start = performance.now(), dur = still ? 1 : FLY_MS;
+      const tick = now => {
+        const t = Math.max(0, Math.min(1, (now - start) / dur));
+        const target = typeof to === 'function' ? to() : to;
+        place(fly, lerpRect(from, target, easeInOutQuint(t)));
+        warp.setAttribute('scale', still ? 0 : (WARP_PEAK * Math.sin(Math.PI * t) ** 2).toFixed(2));
+        if (t < 1) anim = requestAnimationFrame(tick); else done && done();
+      };
+      anim = requestAnimationFrame(tick);
+    }
+
+    function fillPanel(it) {
+      panel.innerHTML = '';
+      const h = document.createElement('h2');
+      h.className = 'exp-panel__title';
+      h.textContent = it.title;
+      const text = document.createElement('div');
+      text.className = 'exp-panel__text';
+      for (const p of it.text || []) { const el = document.createElement('p'); el.textContent = p; text.appendChild(el); }
+      const foot = document.createElement('div');
+      foot.className = 'exp-panel__foot';
+      let link;
+      if (it.link) {
+        link = document.createElement('a');
+        link.href = it.link; link.target = '_blank'; link.rel = 'noopener';
+        link.textContent = 'Try it live ↗';
+      } else {
+        link = document.createElement('span'); // not linked until it's hosted
+        link.className = 'is-soon';
+        link.textContent = 'Try it live (link coming soon)';
+      }
+      link.classList.add('exp-panel__link');
+      const close = document.createElement('button');
+      close.className = 'exp-panel__close';
+      close.type = 'button';
+      close.textContent = 'Close';
+      close.addEventListener('click', shut);
+      foot.append(link, close);
+      panel.append(h, text, foot);
+    }
+
+    // The text box overlaps the bottom right corner of the centred media, kept on screen
+    function placePanel(r) {
+      const pw = panel.offsetWidth, ph = panel.offsetHeight, m = 16;
+      const left = Math.max(m, Math.min(innerWidth - pw - m, r.left + r.width - pw + 48));
+      const top = Math.max(m, Math.min(innerHeight - ph - m, r.top + r.height - ph * 0.5));
+      panel.style.left = left + 'px';
+      panel.style.top = top + 'px';
+    }
+
+    function open(n) {
+      if (opened) return;
+      opened = n;
+      const from = n.box.getBoundingClientRect();
+      fly = document.createElement('div');
+      fly.className = 'exp-fly';
+      const media = mediaFor(n.it);
+      const orig = n.box.querySelector('video');
+      if (orig && media.tagName === 'VIDEO') media.currentTime = orig.currentTime;
+      fly.appendChild(media);
+      place(fly, from);
+      document.body.appendChild(fly);
+      n.box.classList.add('is-hidden');
+      document.documentElement.classList.add('exp-open');
+      const to = targetRect(ratioOf(n.it));
+      fillPanel(n.it);
+      placePanel(to);
+      flight(from, to, () => panel.classList.add('is-on'));
+      history.replaceState(null, '', '#' + n.it.slug);
+    }
+
+    function shut() {
+      if (!opened || !fly) return;
+      const n = opened;
+      panel.classList.remove('is-on');
+      document.documentElement.classList.remove('exp-open');
+      const from = fly.getBoundingClientRect();
+      const f = fly;
+      flight(from, () => n.box.getBoundingClientRect(), () => {
+        n.box.classList.remove('is-hidden');
+        f.remove();
+        if (fly === f) fly = null;
+        opened = null;
+      });
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    backdrop.addEventListener('click', shut);
+    addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+    addEventListener('resize', () => {
+      if (!opened || !fly || !panel.classList.contains('is-on')) return;
+      const r = targetRect(ratioOf(opened.it));
+      place(fly, r); placePanel(r);
+    });
+
+    // A link straight to an experiment (experiments.html#solved) brings it to the front and opens it
+    const deep = nodes.find(n => '#' + n.it.slug === location.hash);
+    if (deep) { pos = deep.j; setTimeout(() => open(deep), 400); }
+  })();
+  </script>
+  <script src="notes.js"></script>
+  <script src="warp.js"></script>
+  <script src="nav.js"></script>
+</body>
+</html>

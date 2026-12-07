@@ -1,0 +1,192 @@
+* { box-sizing: border-box; }
+/* PP Neue Montreal is used from the local install; add a licensed webfont before going live */
+:root { --font: "PP Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif; --ink: #1d1d1f; --bg: #ecebe4; }
+html, body { margin: 0; background: var(--bg); color: #000; }
+body { padding-bottom: 200px; } /* an empty footer: 200px of space after the last content on every page */
+body { font-family: var(--font); }
+
+/* ---------- Header (Figma: 24px Regular, name left, page name right, 14px from top, 16px sides) ---------- */
+.site-header {
+  /* Stays at the top while the page scrolls; clicks pass through except on its links */
+  position: sticky; top: 0; z-index: 900; pointer-events: none;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 14px 16px 0;
+  font: 400 24px/normal var(--font);
+}
+.site-header__name { color: inherit; text-decoration: none; pointer-events: auto; }
+/* Page name: not shown on screen, but kept for screen readers, the notes tool and project.html */
+.page-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Home intro (Figma: 24px, 16px under the name, wraps at 380px) */
+.site-intro { max-width: 380px; margin: 16px 16px 0; font: 400 24px/normal var(--font); }
+.site-intro a { color: inherit; text-decoration: none; }
+.intro-word { display: inline-block; } /* intro-in.js load-in: each word moves on its own */
+html.intro-pending [data-intro] { opacity: 0; } /* until intro-in.js starts */
+/* Text links warp on hover instead of underlining (warp.js drives #link-warp) */
+a.is-warping { filter: url(#link-warp); }
+
+/* ---------- Hamburger (Figma: 48px white circle, 40px ring, 16px icon) ---------- */
+.cnav {
+  position: fixed; left: 0; top: 0; z-index: 999;
+  width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); /* Figma: 60% white, background blur 20 */
+  pointer-events: none;
+  display: grid; place-items: center;
+  will-change: transform;
+  box-shadow: 0 5px 15px rgba(0,0,0,.25);  /* Figma: resting */
+  transition: opacity .15s ease, box-shadow .25s cubic-bezier(0.168, 0.658, 0.377, 0.995);
+}
+/* Stuck: it's a normal button you can click to open the menu */
+.cnav.is-stuck { pointer-events: auto; cursor: pointer; }
+html.cnav-over, html.cnav-over * { cursor: pointer !important; }
+/* Figma: pressed. Held, and kept while stuck */
+.cnav.is-holding, .cnav.is-stuck { box-shadow: 0 3px 5px rgba(0,0,0,.25); }
+
+.cnav__bars { position: relative; width: 16px; height: 16px; }
+.cnav__bars span {
+  position: absolute; left: 0; width: 16px; height: 2px; background: var(--ink);
+}
+.cnav__bars span:nth-child(1) { top: 0; }
+.cnav__bars span:nth-child(2) { top: 7px; }
+.cnav__bars span:nth-child(3) { top: 14px; }
+
+/* Ring: 20% track, full-black progress arc that fills from 12 o'clock */
+.cnav__ring { position: absolute; left: 4px; top: 4px; width: 40px; height: 40px; transform: rotate(-90deg); overflow: visible; }
+.cnav__ring circle { fill: none; stroke: #000; stroke-width: 1; }
+/* Grey ring only on hover (cnav-over: mouse over the circle while it follows) and while holding */
+.cnav__track { opacity: 0; transition: opacity .2s ease; }
+html.cnav-over .cnav__track, .cnav.is-stuck:hover .cnav__track, .cnav.is-holding .cnav__track { opacity: 1; }
+.cnav__ring .cnav__track { stroke: #fff; } /* Figma: white ring line */
+.cnav__progress { opacity: 0; }
+.cnav.is-holding .cnav__progress { opacity: 1; }
+/* Stuck: full black ring on hover */
+.cnav__progress { transition: opacity .2s ease; }
+.cnav.is-stuck:hover:not(.is-holding) .cnav__progress { opacity: 1; stroke-dashoffset: 0 !important; }
+
+/* ---------- Menu card + slider (Figma: white, radius 24, padding 4, tilted) ---------- */
+/* Entrance: slide in a little and settle 3° into the final tilt.
+   Each card sets its tilt and where it comes from. */
+.cmenu, .cslider, .cback, .cview {
+  --ease: cubic-bezier(0.168, 0.658, 0.377, 0.995);
+  --rot-from: 3deg;
+  position: fixed; z-index: 1000; left: 0; top: 0;
+  background: rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); /* Figma: 60% white, background blur 20 */
+  border-radius: 24px; padding: 4px;
+  font-family: var(--font); font-weight: 400;
+  opacity: 0; visibility: hidden;
+  transform: translate(var(--from-x, 0), var(--from-y, 0)) rotate(calc(var(--tilt) + var(--rot-from)));
+  /* Closing: quick fade, drifting back the way it came */
+  transition: opacity .18s var(--ease), transform .18s var(--ease), visibility 0s linear .18s;
+}
+.cmenu.is-open, .cslider.is-open, .cback.is-open, .cview.is-open {
+  opacity: 1; visibility: visible;
+  transform: translate(0, 0) rotate(var(--tilt));
+  transition: opacity .3s var(--ease), transform .55s var(--ease), visibility 0s;
+}
+.cslider.is-open, .cback.is-open, .cview.is-open { transition-delay: .04s; } /* a beat after the menu */
+
+.cmenu { --tilt: -5.6deg; --from-y: 14px; width: 120px; margin: 0; list-style: none; font-size: 16px; line-height: normal; }
+.cmenu a {
+  display: flex; justify-content: center; align-items: center;
+  padding: 8px 16px; border-radius: 20px;
+  color: #000; text-decoration: none; white-space: nowrap;
+  transition: background-color .1s ease;
+}
+
+/* Slider (Figma: 123x32 pill, 50% white + 30px blur, padding 4px 6px, straight): a 24px picture
+   button, then a 75px track with five stops. The track fill and knob show the column count; the
+   grey dots are the stops still to the right. Off (images hidden): crossed-out icon, track at 30%. */
+.cslider {
+  --tilt: 0deg; --from-x: 14px; --rot-from: 3deg; --v: .5;
+  display: flex; align-items: center;
+  width: 123px; height: 32px; box-sizing: border-box; padding: 4px 6px;
+  background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
+  cursor: pointer; touch-action: none;
+}
+.cslider__toggle {
+  flex: none; display: grid; place-items: center;
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: background-color .1s ease;
+}
+.cslider__toggle:hover, .cslider__toggle:focus-visible { background: #fff; outline: none; }
+.cslider__icon { grid-area: 1 / 1; width: 24px; height: 24px; display: block; }
+.cslider__icon.is-off, .cslider.is-off .cslider__icon.is-on { display: none; }
+.cslider.is-off .cslider__icon.is-off { display: block; }
+.cslider__rail { flex: none; width: 87px; box-sizing: border-box; padding: 8px 6px; transition: opacity .2s ease; }
+.cslider.is-off .cslider__rail { opacity: .3; }
+.cslider__track { position: relative; height: 3px; border-radius: 16px; background: rgba(29, 29, 31, .2); }
+.cslider__fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: calc(3px + var(--v) * 69px);
+  border-radius: 32px; background: var(--ink);
+}
+.cslider__dot, .cslider__knob {
+  position: absolute; top: 50%; left: calc(3px + var(--p, var(--v)) * 69px);
+  border-radius: 50%; transform: translate(-50%, -50%);
+}
+.cslider__dot { display: none; } /* stop markers: hidden (the knob still snaps to them) */
+.cslider__dot.is-passed { visibility: hidden; }
+.cslider__knob { --p: var(--v); width: 8px; height: 8px; background: var(--ink); transition: left .15s var(--ease); }
+.cslider__fill { transition: width .15s var(--ease); }
+
+/* Back (project pages; Figma: 46x38 card, 4px padding, arrow 16x14), slides in from the right */
+.cback { --tilt: 4.76deg; --from-x: 14px; }
+.cback a {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 30px; border-radius: 20px; color: var(--ink);
+  transition: background-color .1s ease;
+}
+.cback svg { width: 17px; height: 15px; display: block; }
+
+/* View (Work page; Figma: 88x43 card, 4px padding, "View" 16px + 16x14 arrow, 8px gap), drops in from above */
+.cview { --tilt: 1.74deg; --from-y: -12px; }
+.cview a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 11px; border-radius: 20px;
+  font-size: 16px; line-height: normal; color: #000; text-decoration: none; white-space: nowrap;
+  transition: background-color .1s ease;
+}
+.cview svg { width: 17px; height: 15px; display: block; color: var(--ink); }
+
+/* Not in the Figma file: hover feedback on menu items */
+.cmenu a:hover, .cmenu a:focus-visible,
+.cback a:hover, .cback a:focus-visible,
+.cview a:hover, .cview a:focus-visible { background: #fff; outline: none; } /* Figma: white */
+
+/* Touch: park the hamburger top-right as a normal button */
+@media not ((hover: hover) and (pointer: fine)) {
+  .cnav { left: auto; right: 12px; top: 12px; margin: 0; pointer-events: auto; transform: none !important; }
+  .cslider, .cback, .cview { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmenu, .cslider, .cback, .cview, .cmenu a, .cback a, .cview a, .cnav { transition: none; }
+}
+
+/* ---------- Page transitions ----------
+   Same-site navigations animate. Opening a project, its first asset (named "hero" on both pages)
+   grows from its spot in the Work grid to full width on the project page; going back reverses it.
+   Everything else crossfades. */
+@view-transition { navigation: auto; }
+::view-transition-group(hero) {
+  animation-duration: 1.25s;
+  animation-timing-function: cubic-bezier(0.86, 0, 0.07, 1);
+}
+/* The old picture stays fully visible for the whole flight and the new one fades in over it as it
+   lands. If the new page's copy isn't drawn yet (a video still fetching its first frame), you keep
+   seeing the old picture instead of an empty box. */
+/* When the landing asset is already loaded, hero-warp.js shows it live (warped) from the start of
+   the flight: it fades in straight away and the old page's picture fades out under it */
+html.hero-live::view-transition-new(hero) { animation: vt-hero-in .12s ease both; }
+html.hero-live::view-transition-old(hero) { animation: vt-out .12s ease .08s both; }
+::view-transition-old(hero) { animation: none; opacity: 1; }
+::view-transition-new(hero) { animation: vt-hero-in .3s ease .95s both; mix-blend-mode: normal; }
+@keyframes vt-hero-in { from { opacity: 0; } }
+/* Rest of the page: the old page clears out while the image travels, the new one fades in as it lands */
+::view-transition-old(root) { animation: vt-out .3s cubic-bezier(0.76, 0, 0.24, 1) both; }
+::view-transition-new(root) { animation: vt-in .5s cubic-bezier(0.76, 0, 0.24, 1) .75s both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
