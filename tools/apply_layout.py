@@ -22,6 +22,8 @@ for slug, entry in list(draft.items()):
     if only and slug not in only:
         continue
     layout[slug] = {"order": entry["order"], "half": entry["half"], "hidden": entry.get("hidden", [])}
+    if entry.get("color"):
+        layout[slug]["color"] = entry["color"]  # the page colour set in the layout admin
     del draft[slug]
     applied.append(f'{entry.get("title", slug)} ({len(entry["half"])} half width, {len(entry.get("hidden", []))} hidden)')
 

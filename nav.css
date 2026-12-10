@@ -1,24 +1,57 @@
 * { box-sizing: border-box; }
 /* PP Neue Montreal is used from the local install; add a licensed webfont before going live */
-:root { --font: "PP Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif; --ink: #1d1d1f; --bg: #ecebe4; }
+:root {
+  --font-sans: "PP Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "PP Editorial New", Georgia, "Times New Roman", serif;
+  --font: var(--font-sans); --ink: #1d1d1f; --bg: #ecebe4;
+  --weight: 400; /* every piece of text: Regular in Neue Montreal, 200 (Ultralight) in Editorial New */
+}
+/* The serif version of the site (text-drop.js switches to it and back): Editorial New everywhere */
+html.is-serif { --font: var(--font-serif); --weight: 200; }
+/* The nav keeps Neue Montreal whichever typeface the page is in */
+.cnav, .cmenu, .cslider, .cback, .cview { --font: var(--font-sans); --weight: 400; font-family: var(--font); font-weight: var(--weight); }
 html, body { margin: 0; background: var(--bg); color: #000; }
 body { padding-bottom: 200px; } /* an empty footer: 200px of space after the last content on every page */
-body { font-family: var(--font); }
+body { font-family: var(--font); font-weight: var(--weight); }
 
-/* ---------- Header (Figma: 24px Regular, name left, page name right, 14px from top, 16px sides) ---------- */
+/* ---------- Header (Figma: 24px Regular, 14px from top, 16px sides) ----------
+   The top of the page is a grid of 4 equal columns, 8px apart: the name in the first, the intro
+   (Work, About) in the second. */
+:root { --top-cols: repeat(4, minmax(0, 1fr)); --top-gap: 8px; }
 .site-header {
   /* Stays at the top while the page scrolls; clicks pass through except on its links */
   position: sticky; top: 0; z-index: 900; pointer-events: none;
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  display: grid; grid-template-columns: var(--top-cols); gap: var(--top-gap); align-items: baseline;
   padding: 14px 16px 0;
-  font: 400 24px/normal var(--font);
+  font: var(--weight) 24px/normal var(--font);
 }
+.site-header__name { grid-column: 1; white-space: nowrap; } /* never wraps, even when a quarter is narrow */
+/* With an intro beside the name, the header takes no space of its own (sticking 14px from the
+   top, where the intro's first line starts), so the two share the top row */
+.site-header:has(+ .site-intros) { top: 14px; height: 0; padding-top: 0; }
 .site-header__name { color: inherit; text-decoration: none; pointer-events: auto; }
 /* Page name: not shown on screen, but kept for screen readers, the notes tool and project.html */
 .page-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-/* Home intro (Figma: 24px, 16px under the name, wraps at 380px) */
-.site-intro { max-width: 380px; margin: 16px 16px 0; font: 400 24px/normal var(--font); }
+/* Intro (Figma: 24px): second column of the top grid, level with the name */
+.site-intros { display: grid; grid-template-columns: var(--top-cols); column-gap: var(--top-gap); padding: 14px 16px 0; }
+.site-intro { grid-column: 2 / -1; max-width: 400px; margin: 0; padding-right: 32px; /* space before the next column's text */ font: var(--weight) 24px/normal var(--font); }
+.site-intro + .site-intro { margin-top: 16px; }
+.site-intro:first-child { grid-row: 1; } /* level with the name, even with the email in column 4 (About) */
+/* Narrow screens: a quarter is too thin, so the intro goes under the name, full width */
+@media (max-width: 700px) {
+  .site-intros { padding-top: calc(14px + 1.2em + 16px); font-size: 24px; }
+  .site-intro { grid-column: 1 / -1; }
+}
 .site-intro a { color: inherit; text-decoration: none; }
+/* Work page: the circle at the right of the top grid's fourth column drops all the text (text-drop.js) */
+.text-drop { grid-column: 4; justify-self: end; align-self: center; width: 16px; height: 16px; padding: 0; border: 0;
+  border-radius: 50%; background: #000; cursor: pointer; pointer-events: auto; transition: transform .2s ease, border-radius .35s cubic-bezier(.3, 1.4, .5, 1); }
+.text-drop.is-square { border-radius: 0; }
+.text-drop:hover { transform: scale(1.15); }
+.text-drop:active { transform: scale(.9); }
+/* Email address at the right of the top grid's fourth column (About); under the intro, left, on narrow screens */
+.site-contact { grid-column: 4; grid-row: 1; justify-self: end; white-space: nowrap; color: inherit; text-decoration: none; font: var(--weight) 24px/normal var(--font); }
+@media (max-width: 700px) { .site-contact { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-top: 16px; } }
 .intro-word { display: inline-block; } /* intro-in.js load-in: each word moves on its own */
 html.intro-pending [data-intro] { opacity: 0; } /* until intro-in.js starts */
 /* Text links warp on hover instead of underlining (warp.js drives #link-warp) */
@@ -41,6 +74,9 @@ a.is-warping { filter: url(#link-warp); }
 html.cnav-over, html.cnav-over * { cursor: pointer !important; }
 /* Figma: pressed. Held, and kept while stuck */
 .cnav.is-holding, .cnav.is-stuck { box-shadow: 0 3px 5px rgba(0,0,0,.25); }
+/* The menu cards wear the hamburger's shadow: resting while it follows the mouse, pressed once stuck */
+.cmenu, .cslider, .cback, .cview { box-shadow: 0 5px 15px rgba(0,0,0,.25); }
+body:has(.cnav.is-stuck) :is(.cmenu, .cslider, .cback, .cview) { box-shadow: 0 3px 5px rgba(0,0,0,.25); }
 
 .cnav__bars { position: relative; width: 16px; height: 16px; }
 .cnav__bars span {
@@ -49,6 +85,11 @@ html.cnav-over, html.cnav-over * { cursor: pointer !important; }
 .cnav__bars span:nth-child(1) { top: 0; }
 .cnav__bars span:nth-child(2) { top: 7px; }
 .cnav__bars span:nth-child(3) { top: 14px; }
+/* Menu open: the outer bars swing into a cross and the middle one dissolves */
+.cnav__bars span { transition: transform .35s cubic-bezier(0.168, 0.658, 0.377, 0.995), opacity .2s ease; }
+.cnav[aria-expanded="true"] .cnav__bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.cnav[aria-expanded="true"] .cnav__bars span:nth-child(2) { opacity: 0; }
+.cnav[aria-expanded="true"] .cnav__bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* Ring: 20% track, full-black progress arc that fills from 12 o'clock */
 .cnav__ring { position: absolute; left: 4px; top: 4px; width: 40px; height: 40px; transform: rotate(-90deg); overflow: visible; }
@@ -58,12 +99,12 @@ html.cnav-over, html.cnav-over * { cursor: pointer !important; }
 html.cnav-over .cnav__track, .cnav.is-stuck:hover .cnav__track, .cnav.is-holding .cnav__track { opacity: 1; }
 .cnav__ring .cnav__track { stroke: #fff; } /* Figma: white ring line */
 .cnav__progress { opacity: 0; }
-.cnav.is-holding .cnav__progress { opacity: 1; }
+.cnav.is-holding .cnav__progress, .cnav.is-bouncing .cnav__progress { opacity: 1; }
 /* Stuck: full black ring on hover */
 .cnav__progress { transition: opacity .2s ease; }
-.cnav.is-stuck:hover:not(.is-holding) .cnav__progress { opacity: 1; stroke-dashoffset: 0 !important; }
+.cnav.is-stuck:hover:not(.is-holding):not(.is-bouncing) .cnav__progress { opacity: 1; stroke-dashoffset: 0 !important; }
 
-/* ---------- Menu card + slider (Figma: white, radius 24, padding 4, tilted) ---------- */
+/* ---------- Menu card + slider (Figma: white, radius 20, padding 4, tilted) ---------- */
 /* Entrance: slide in a little and settle 3° into the final tilt.
    Each card sets its tilt and where it comes from. */
 .cmenu, .cslider, .cback, .cview {
@@ -71,8 +112,8 @@ html.cnav-over .cnav__track, .cnav.is-stuck:hover .cnav__track, .cnav.is-holding
   --rot-from: 3deg;
   position: fixed; z-index: 1000; left: 0; top: 0;
   background: rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); /* Figma: 60% white, background blur 20 */
-  border-radius: 24px; padding: 4px;
-  font-family: var(--font); font-weight: 400;
+  border-radius: 20px; padding: 4px;
+  font-family: var(--font); font-weight: var(--weight);
   opacity: 0; visibility: hidden;
   transform: translate(var(--from-x, 0), var(--from-y, 0)) rotate(calc(var(--tilt) + var(--rot-from)));
   /* Closing: quick fade, drifting back the way it came */
@@ -152,6 +193,8 @@ html.cnav-over .cnav__track, .cnav.is-stuck:hover .cnav__track, .cnav.is-holding
 .cmenu a:hover, .cmenu a:focus-visible,
 .cback a:hover, .cback a:focus-visible,
 .cview a:hover, .cview a:focus-visible { background: #fff; outline: none; } /* Figma: white */
+/* The page you're on: greyed out, no hover */
+.cmenu a[aria-current="page"] { color: rgba(0, 0, 0, .35); pointer-events: none; }
 
 /* Touch: park the hamburger top-right as a normal button */
 @media not ((hover: hover) and (pointer: fine)) {
@@ -160,7 +203,7 @@ html.cnav-over .cnav__track, .cnav.is-stuck:hover .cnav__track, .cnav.is-holding
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cmenu, .cslider, .cback, .cview, .cmenu a, .cback a, .cview a, .cnav { transition: none; }
+  .cmenu, .cslider, .cback, .cview, .cmenu a, .cback a, .cview a, .cnav, .cnav__bars span { transition: none; }
 }
 
 /* ---------- Page transitions ----------

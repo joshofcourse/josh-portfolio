@@ -1,1 +1,97 @@
-{}
+{
+  "media-button": {
+    "title": "Media Button",
+    "order": [
+      "https://storage.googleapis.com/studio-mann/Videos/Media%20Button/desktop-hero_2.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Media%20Button/featured_2.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Media%20Button/Comp%201_1.mp4",
+      "assets/media-button/mb-2.jpg",
+      "assets/media-button/mb-3.jpg",
+      "assets/media-button/mb-4.jpg",
+      "assets/media-button/mb-5.jpg",
+      "assets/media-button/mb-6.jpg",
+      "assets/media-button/mb-7.jpg",
+      "assets/media-button/mb-8.jpg",
+      "assets/media-button/mb-9.jpg"
+    ],
+    "half": [
+      "https://storage.googleapis.com/studio-mann/Videos/Media%20Button/featured_2.mp4",
+      "https://storage.googleapis.com/studio-mann/Videos/Media%20Button/Comp%201_1.mp4",
+      "assets/media-button/mb-5.jpg",
+      "assets/media-button/mb-6.jpg",
+      "assets/media-button/mb-9.jpg"
+    ],
+    "hidden": [],
+    "color": "#ffffff"
+  },
+  "mark-manson": {
+    "half": [
+      "assets/mark-manson/9.webp",
+      "assets/mark-manson/10.webp",
+      "assets/mark-manson/330.webp",
+      "assets/mark-manson/Frame 1012318327.webp"
+    ],
+    "hidden": [],
+    "title": "Mark Manson",
+    "order": [
+      "assets/mark-manson/thumb.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Mark+Manson/vid-lg.mp4",
+      "assets/mark-manson/62x.webp",
+      "assets/mark-manson/72x.webp",
+      "assets/mark-manson/Frame 4273234382x.webp",
+      "assets/mark-manson/eor-book.gif",
+      "assets/mark-manson/82x.webp",
+      "assets/mark-manson/9.webp",
+      "assets/mark-manson/92x.webp",
+      "assets/mark-manson/10.webp",
+      "assets/mark-manson/Frame 4273234372x.webp",
+      "assets/mark-manson/fg.webp",
+      "assets/mark-manson/Frame 10123183292x.webp",
+      "assets/mark-manson/112x.webp",
+      "assets/mark-manson/122x.webp",
+      "assets/mark-manson/330.webp",
+      "assets/mark-manson/Frame 1012318327.webp",
+      "assets/mark-manson/15.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Mark+Manson/201.mp4",
+      "assets/mark-manson/13.webp",
+      "assets/mark-manson/14.webp",
+      "assets/mark-manson/solved-1.gif",
+      "assets/mark-manson/18.webp",
+      "assets/mark-manson/20.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Mark+Manson/solved-tool.mp4",
+      "assets/mark-manson/19.webp"
+    ]
+  },
+  "koala": {
+    "half": [
+      "assets/koala/thumb.webp",
+      "assets/koala/koala-a06.webp",
+      "assets/koala/koala-a07.webp"
+    ],
+    "hidden": [
+      "assets/koala/thumb.webp",
+      "assets/koala/koala-a03.webp",
+      "assets/koala/koala-05.webp"
+    ],
+    "title": "Koala",
+    "order": [
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/Koala_LogoReveal.mp4",
+      "assets/koala/koala-01.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-2.mp4",
+      "assets/koala/koala-02.webp",
+      "assets/koala/koala-04.webp",
+      "assets/koala/thumb.webp",
+      "assets/koala/koala-a03.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-3.mp4",
+      "assets/koala/koala-a06.webp",
+      "assets/koala/koala-05.webp",
+      "assets/koala/koala-a07.webp",
+      "assets/koala/koala-1.webp",
+      "assets/koala/koala-b01.webp",
+      "assets/koala/koala-b02.webp",
+      "assets/koala/koala-b04.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/joey-surf-sm.mp4",
+      "assets/koala/koala-b03.webp"
+    ]
+  }
+}

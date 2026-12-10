@@ -5,25 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Experiments — Josh Portfolio</title>
   <link rel="stylesheet" href="nav.css">
+  <script>/* the typeface the text drop last left the site in (text-drop.js), on every page */ if (sessionStorage.getItem('font') === 'serif') document.documentElement.classList.add('is-serif');</script>
   <style>
     :root { --bg: #1d1d1f; }
     html, body { height: 100%; overflow: hidden; background: #1d1d1f; color: #fff; }
     body { padding-bottom: 0; }
     .site-header { position: fixed; left: 0; right: 0; }
 
-    /* The spiral: cards wind down a vertical helix; scrolling moves along it forever and warps it */
-    .exp-view { position: fixed; inset: 0; overflow: hidden; touch-action: none; perspective: 1600px; }
-    .exp-view.is-warping { filter: url(#spiral-warp); }
-    .exp-canvas { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
-      will-change: transform; transition: opacity .5s ease; }
-    html.exp-open .exp-canvas { opacity: .15; }
+    /* The grid (Figma "home"): tiles packed tightly around the middle of the screen, 16px apart,
+       growing outward from the first. They drift a little with the mouse, warping gently as it moves. */
+    .exp-view { position: fixed; inset: 0; overflow: hidden; }
+    .exp-view.is-warping { filter: url(#grid-warp); }
+    .exp-canvas { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: opacity .5s ease; }
 
-    .exp-item { position: absolute; display: block; color: inherit; text-decoration: none; width: 300px;
-      backface-visibility: visible; }
-    .exp-item__drift { display: block; }
-    .exp-item__media { display: block; width: 100%; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.06);
+    .exp-item { position: absolute; display: block; color: inherit; text-decoration: none; will-change: transform; }
+    .exp-item__drift { display: block; width: 100%; height: 100%; }
+    .exp-item__media { display: block; width: 100%; height: 100%; overflow: hidden; background: rgba(255,255,255,.06);
       transition: transform .4s cubic-bezier(.22,1,.36,1); }
-    .exp-item:hover .exp-item__media { transform: scale(1.04); }
+    .exp-item:hover .exp-item__media { transform: scale(1.03); }
     .exp-item__media.is-hidden { visibility: hidden; }
     .exp-item__title { display: block; margin-top: 10px; font-size: 15px; line-height: 1.2; }
 
@@ -33,24 +32,35 @@
     .exp-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
       background: #2c2c2e; color: rgba(255,255,255,.4); font-size: 13px; }
 
-    /* The open state: the thumbnail flies to the centre, the text box sits over its corner */
-    .exp-backdrop { position: fixed; inset: 0; z-index: 940; display: none; cursor: pointer; }
-    html.exp-open .exp-backdrop { display: block; }
-    .exp-fly { position: fixed; z-index: 950; border-radius: 8px; overflow: hidden; filter: url(#exp-warp);
-      pointer-events: none; }
-    .exp-panel { position: fixed; z-index: 960; box-sizing: border-box; width: 380px; max-width: calc(100vw - 32px);
-      padding: 20px 22px 22px; border-radius: 8px; background: rgba(255,255,255,.6); color: #000;
-      -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
-      opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .5s cubic-bezier(.22,1,.36,1);
-      pointer-events: none; }
-    .exp-panel.is-on { opacity: 1; transform: none; pointer-events: auto; }
-    .exp-panel__title { margin: 0 0 12px; font-size: 24px; line-height: 1.2; font-weight: 400; }
-    .exp-panel__text p { margin: 0 0 10px; font-size: 16px; line-height: 1.35; }
-    .exp-panel__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 15px; }
-    .exp-panel__link { color: inherit; }
-    .exp-panel__link.is-soon { opacity: .45; }
-    .exp-panel__close { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; opacity: .6; }
-    .exp-panel__close:hover { opacity: 1; }
+    /* The open state (Figma "home"): the text sits in the top grid beside the name (columns 2-3),
+       "Try it live" at the right of column 4. Below, one row of images that scrolls sideways: each
+       keeps its shape and fills the height from 200px down to 16px off the bottom, 24px apart. */
+    html.exp-open .exp-canvas { opacity: 0; }
+    .exp-strip { --top: 200px; position: fixed; inset: 0; z-index: 880; display: flex; gap: 24px;
+      padding: var(--top) 16px 16px; overflow-x: auto; overflow-y: hidden;
+      overscroll-behavior: contain; scrollbar-width: none;
+      opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+    .exp-strip::-webkit-scrollbar { display: none; }
+    .exp-strip.is-on, .exp-info.is-on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+    .exp-strip > * { flex: none; height: 100%; }
+    .exp-slot { display: block; overflow: hidden; }
+    .exp-slot.is-hidden { visibility: hidden; } /* while the thumbnail is flying in or out */
+    .exp-info { position: fixed; inset: 0 0 auto; z-index: 890; display: grid; grid-template-columns: var(--top-cols);
+      column-gap: var(--top-gap); align-items: start; padding: 14px 16px 0; pointer-events: none;
+      opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+    .exp-info__text { grid-column: 2 / span 2; grid-row: 1; max-width: 620px; }
+    .exp-info__text p { margin: 0; font-size: 21px; line-height: 1.3; }
+    .exp-info__text p + p { margin-top: 12px; }
+    .exp-info__link { grid-column: 4; grid-row: 1; justify-self: end; color: inherit; font-size: 21px; line-height: 1.3;
+      text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; pointer-events: auto; }
+    .exp-info__link.is-soon { opacity: .45; text-decoration: none; }
+    /* Narrow screens: the text goes under the name, full width, with the link below it */
+    @media (max-width: 700px) {
+      .exp-info { row-gap: 12px; padding-top: 60px; } /* under the name: 14px + its 30px line + 16px */
+      .exp-info__text { grid-column: 1 / -1; }
+      .exp-info__link { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+    }
+    .exp-fly { position: fixed; z-index: 950; overflow: hidden; filter: url(#exp-warp); pointer-events: none; }
   </style>
 </head>
 <body>
@@ -60,12 +70,12 @@
   </header>
 
   <div class="exp-view"><div class="exp-canvas"></div></div>
-  <div class="exp-backdrop"></div>
-  <aside class="exp-panel" data-cnav-avoid aria-live="polite"></aside>
+  <div class="exp-strip"></div>
+  <div class="exp-info" aria-live="polite"></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="spiral-warp" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.003 0.014" numOctaves="2" seed="4"/>
+    <filter id="grid-warp" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="2" seed="4"/>
       <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <filter id="exp-warp" x="-20%" y="-20%" width="140%" height="140%">
@@ -75,18 +85,17 @@
   </svg>
 
   <script src="experiments.js"></script>
+  <script src="intro-in.js"></script>
   <script>
   (() => {
     const items = window.EXPERIMENTS || [];
     const view = document.querySelector('.exp-view');
     const canvas = document.querySelector('.exp-canvas');
-    const backdrop = document.querySelector('.exp-backdrop');
-    const panel = document.querySelector('.exp-panel');
+    const strip = document.querySelector('.exp-strip');
+    const info = document.querySelector('.exp-info');
     const warp = document.querySelector('#exp-warp feDisplacementMap');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const EDGE = 0.16;     // edge zone, as a share of the viewport, where panning starts
-    const MAX_SPEED = 16;  // px per frame at the very edge
     const FLY_MS = 1000;
     const WARP_PEAK = 120;
     const easeInOutQuint = t => t < .5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2;
@@ -116,109 +125,123 @@
     }
     const ratioOf = it => it.thumb && it.thumb.w ? it.thumb.w / it.thumb.h : (it.ratio || 16 / 10);
 
-    // ---- The spiral ----
-    // A pool of cards is recycled up and down the helix. The pool size is a multiple of the
-    // number of experiments, so each card always shows the same experiment as it wraps.
-    const PER_TURN = 6;               // cards per full turn
-    const STEP = 360 / PER_TURN;      // degrees between cards
-    const PITCH = 120;                // px the helix drops per card
-    const CARD_W = 300;
-    const RADIUS = 430;
-    const POOL = items.length ? items.length * Math.ceil(14 / items.length) : 0;
-    const nodes = [];
-    for (let j = 0; j < POOL; j++) {
-      const it = items[j % items.length];
+    // ---- The grid ----
+    const GAP = 16;
+    const SIZES = [1, 1.2, 0.5, 0.85, 0.65, 1.05]; // each tile's area, as a share of the first's
+    const TURN = ['right', 'down', 'left', 'up'];  // the way the packing winds round, clockwise
+    const nodes = items.map((it, j) => {
       const a = document.createElement('a');
       a.className = 'exp-item';
       a.href = '#' + it.slug;
-      a.style.left = -CARD_W / 2 + 'px';
-      a.style.top = -CARD_W / ratioOf(it) / 2 + 'px';
+      a.setAttribute('aria-label', it.title);
       const drift = document.createElement('span');
       drift.className = 'exp-item__drift';
       const box = document.createElement('span');
       box.className = 'exp-item__media';
-      box.style.aspectRatio = ratioOf(it);
       box.appendChild(mediaFor(it));
-      a.setAttribute('aria-label', it.title);
       drift.append(box);
       a.appendChild(drift);
       canvas.appendChild(a);
-      const n = { it, a, drift, box, j, slot: j };
+      // depth: how far it drifts with the mouse (0.4–1), so neighbours shift a little apart
+      const n = { it, a, drift, box, j, depth: 0.4 + ((j * 0.618) % 1) * 0.6, ox: 0, oy: 0 };
       a.addEventListener('click', e => { e.preventDefault(); open(n); });
-      nodes.push(n);
-    }
+      return n;
+    });
 
-    // ---- Moving along it ----
-    const IDLE = 0.0025;        // slots per frame when left alone
-    const FRICTION = 0.92;
-    const WARP_SCROLL = 150;    // warp at full scroll speed
-    const warpScroll = document.querySelector('#spiral-warp feDisplacementMap');
-    let pos = 0, vel = 0, warpNow = 0, opened = null, tiltX = 0, tiltY = 0, mx = 0, my = 0;
-    const push = d => { if (!opened) vel = Math.max(-0.6, Math.min(0.6, vel + d)); };
-    view.addEventListener('wheel', e => { e.preventDefault(); push((e.deltaY + e.deltaX) * 0.0016); }, { passive: false });
-    addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') push(0.12);
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') push(-0.12);
-    });
-    // Touch: drag to move along the spiral
-    let drag = null;
-    view.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') drag = { y: e.clientY }; });
+    // Packs the tiles: the first in the middle, then each in the snuggest spot beside those already
+    // down, closest to their centre, winding clockwise (right, below, left, above) and staggered.
+    function pack(U) {
+      const placed = [];
+      const clear = c => !placed.some(q => c.x < q.x + q.w + GAP - .5 && c.x + c.w > q.x - GAP + .5 && c.y < q.y + q.h + GAP - .5 && c.y + c.h > q.y - GAP + .5);
+      const touches = c => placed.filter(q => {
+        const dx = Math.max(q.x - c.x - c.w, c.x - q.x - q.w), dy = Math.max(q.y - c.y - c.h, c.y - q.y - q.h);
+        return Math.max(dx, dy) <= GAP + 1 && Math.min(dx, dy) < 0;
+      }).length;
+      items.forEach((it, i) => {
+        const r = ratioOf(it), w = U * Math.sqrt(SIZES[i % SIZES.length] * r), h = w / r;
+        if (!i) { placed.push({ x: -w / 2, y: -h / 2, w, h }); return; }
+        const want = TURN[(i - 1) % 4];
+        const A = placed.reduce((t, q) => t + q.w * q.h, 0);
+        const cx = placed.reduce((t, q) => t + (q.x + q.w / 2) * q.w * q.h, 0) / A;
+        const cy = placed.reduce((t, q) => t + (q.y + q.h / 2) * q.w * q.h, 0) / A;
+        let best = null;
+        for (const p of placed) for (const side of TURN) {
+          const across = side === 'right' || side === 'left'; // sliding up and down this side
+          const fixed = side === 'right' ? p.x + p.w + GAP : side === 'left' ? p.x - w - GAP : side === 'down' ? p.y + p.h + GAP : p.y - h - GAP;
+          const [ps, pl, len] = across ? [p.y, p.h, h] : [p.x, p.w, w];
+          const stagger = [ps + pl * .35, ps + pl * .65 - len];
+          const flush = placed.flatMap(q => across ? [q.y, q.y + q.h - h, q.y + q.h + GAP, q.y - h - GAP] : [q.x, q.x + q.w - w, q.x + q.w + GAP, q.x - w - GAP]);
+          [...stagger, ...flush].forEach((v, k) => {
+            if (v > ps + pl || v + len < ps) return; // must still sit against p
+            const c = across ? { x: fixed, y: v, w, h } : { x: v, y: fixed, w, h };
+            if (!clear(c)) return;
+            const score = Math.hypot(c.x + w / 2 - cx, c.y + h / 2 - cy)
+              - (side === want ? U * .6 : 0) - (k < 2 ? U * .15 : 0) - (touches(c) - 1) * U * .3;
+            if (!best || score < best.score) best = { ...c, score };
+          });
+        }
+        placed.push(best);
+      });
+      // Centre the whole cluster on the screen
+      const x0 = Math.min(...placed.map(q => q.x)), x1 = Math.max(...placed.map(q => q.x + q.w));
+      const y0 = Math.min(...placed.map(q => q.y)), y1 = Math.max(...placed.map(q => q.y + q.h));
+      placed.forEach(q => { q.x -= (x0 + x1) / 2; q.y -= (y0 + y1) / 2; });
+      return { placed, w: x1 - x0, h: y1 - y0 };
+    }
+    function layout() {
+      if (!nodes.length) return;
+      // Sized so the first tile is about Figma's (432px wide at 1440 × 920), shrunk to fit if need be
+      let U = Math.min(innerWidth * (innerWidth < 700 ? .45 : .28), innerHeight * .44);
+      let g = pack(U);
+      const fit = Math.min(1, (innerWidth - 32) / g.w, (innerHeight - 140) / g.h);
+      if (fit < 1) g = pack(U * fit);
+      g.placed.forEach((q, i) => Object.assign(nodes[i].a.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px' }));
+    }
+    layout();
+    addEventListener('resize', layout);
+
+    // ---- Following the mouse ----
+    const DRIFT = 36;       // px a tile at full depth moves, from one edge of the screen to the other
+    const WARP_MOVE = 22;   // warp at a quick flick of the mouse
+    const warpMove = document.querySelector('#grid-warp feDisplacementMap');
+    let opened = null, mx = 0, my = 0, speed = 0, warpNow = 0, lastX = null, lastY = null;
     addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
       mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5;
-      if (!drag || opened) return;
-      const d = (drag.y - e.clientY) / PITCH;
-      drag.y = e.clientY;
-      pos += d; vel = d;
+      if (lastX !== null) speed += Math.hypot(e.clientX - lastX, e.clientY - lastY);
+      lastX = e.clientX; lastY = e.clientY;
     });
-    addEventListener('pointerup', () => { drag = null; });
 
     let last = performance.now();
     function frame(now) {
-      const k = Math.min(4, (now - last) / 16.67); // frames' worth of time passed, so easing keeps real time
+      const k = Math.max(0.1, Math.min(4, (now - last) / 16.67)); // frames' worth of time passed, so easing keeps real time
       last = now;
-      if (!opened) {
-        pos += (vel + (still ? 0 : IDLE)) * k;
-        vel *= FRICTION ** k;
-        if (Math.abs(vel) < 0.0004) vel = 0;
-      }
-      // Warp follows scroll speed, then eases back to nothing once it stops
-      const want = still || opened ? 0 : Math.min(1, Math.abs(vel) / 0.25) * WARP_SCROLL;
-      warpNow += (want - warpNow) * (1 - (1 - (want > warpNow ? 0.3 : 0.06)) ** k);
-      if (warpNow < 0.3) warpNow = 0;
+      // Warp follows how fast the mouse moves, then settles back to nothing
+      const want = still || opened ? 0 : Math.min(1, speed / (60 * k)) * WARP_MOVE;
+      speed = 0;
+      warpNow += (want - warpNow) * (1 - (1 - (want > warpNow ? 0.15 : 0.05)) ** k);
+      if (warpNow < 0.2) warpNow = 0;
       view.classList.toggle('is-warping', warpNow > 0);
-      warpScroll.setAttribute('scale', warpNow.toFixed(2));
-
-      tiltX += (-4 - my * 6 - tiltX) * 0.05;
-      tiltY += (mx * 10 - tiltY) * 0.05;
-      canvas.style.transform = `translateZ(${-RADIUS}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      warpMove.setAttribute('scale', warpNow.toFixed(2));
       for (const n of nodes) {
-        // The slot this card sits in: the one in its cycle nearest the current position
-        n.slot = n.j + POOL * Math.round((pos - n.j) / POOL);
-        const d = n.slot - pos;               // slots away from the front-centre
-        const deg = d * STEP;
-        n.a.style.transform = `translateY(${d * PITCH}px) rotateY(${deg}deg) translateZ(${RADIUS}px)`;
-        const face = Math.cos((deg + tiltY) * Math.PI / 180);
-        const edge = Math.max(0, 1 - Math.abs(d) / (POOL / 2)); // fade out at the ends of the pool
-        n.a.style.opacity = ((0.15 + 0.85 * ((face + 1) / 2) ** 2) * Math.min(1, edge * 2.5)).toFixed(3);
-        n.a.style.pointerEvents = face > 0.3 && edge > 0.3 ? '' : 'none';
-        n.a.style.zIndex = Math.round(face * 100) + 100;
+        const tx = still ? 0 : -mx * DRIFT * n.depth, ty = still ? 0 : -my * DRIFT * n.depth;
+        n.ox += (tx - n.ox) * (1 - 0.94 ** k);
+        n.oy += (ty - n.oy) * (1 - 0.94 ** k);
+        n.a.style.transform = `translate(${n.ox.toFixed(2)}px, ${n.oy.toFixed(2)}px)`;
       }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
 
     // ---- Open / close ----
-    let fly = null, anim = 0;
+    // Opening fills the strip (thumbnail slot, text, the experiment's other images), then flies a
+    // copy of the thumbnail from its card into the first slot. Closing flies it back.
+    let fly = null, anim = 0, slot = null;
 
-    function targetRect(ratio) {
-      const maxW = Math.min(innerWidth * 0.62, 1000), maxH = innerHeight * 0.62;
-      let w = maxW, h = w / ratio;
-      if (h > maxH) { h = maxH; w = h * ratio; }
-      return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h };
-    }
     const place = (el, r) => Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     const lerpRect = (a, b, e) => ({ left: a.left + (b.left - a.left) * e, top: a.top + (b.top - a.top) * e,
       width: a.width + (b.width - a.width) * e, height: a.height + (b.height - a.height) * e });
+    const rectOf = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
 
     // Moves the clone between two rects with the quint ease, warping to its peak halfway
     function flight(from, to, done) {
@@ -234,49 +257,51 @@
       anim = requestAnimationFrame(tick);
     }
 
-    function fillPanel(it) {
-      panel.innerHTML = '';
-      const h = document.createElement('h2');
-      h.className = 'exp-panel__title';
-      h.textContent = it.title;
+    function fillStrip(it) {
+      strip.replaceChildren();
+      strip.scrollLeft = 0;
+      slot = document.createElement('span');
+      slot.className = 'exp-slot is-hidden';
+      slot.style.aspectRatio = ratioOf(it);
+      slot.appendChild(mediaFor(it));
+      strip.append(slot);
+      for (const g of it.gallery || []) {
+        const box = document.createElement('span');
+        box.className = 'exp-slot';
+        box.style.aspectRatio = g.w / g.h;
+        box.appendChild(mediaFor({ thumb: g }));
+        strip.appendChild(box);
+      }
+      // The text and link, in the top grid
       const text = document.createElement('div');
-      text.className = 'exp-panel__text';
+      text.className = 'exp-info__text';
       for (const p of it.text || []) { const el = document.createElement('p'); el.textContent = p; text.appendChild(el); }
-      const foot = document.createElement('div');
-      foot.className = 'exp-panel__foot';
       let link;
       if (it.link) {
         link = document.createElement('a');
         link.href = it.link; link.target = '_blank'; link.rel = 'noopener';
-        link.textContent = 'Try it live ↗';
+        link.textContent = 'Try it live';
       } else {
         link = document.createElement('span'); // not linked until it's hosted
         link.className = 'is-soon';
         link.textContent = 'Try it live (link coming soon)';
       }
-      link.classList.add('exp-panel__link');
-      const close = document.createElement('button');
-      close.className = 'exp-panel__close';
-      close.type = 'button';
-      close.textContent = 'Close';
-      close.addEventListener('click', shut);
-      foot.append(link, close);
-      panel.append(h, text, foot);
+      link.classList.add('exp-info__link');
+      info.replaceChildren(text, link);
+      fitTop();
     }
-
-    // The text box overlaps the bottom right corner of the centred media, kept on screen
-    function placePanel(r) {
-      const pw = panel.offsetWidth, ph = panel.offsetHeight, m = 16;
-      const left = Math.max(m, Math.min(innerWidth - pw - m, r.left + r.width - pw + 48));
-      const top = Math.max(m, Math.min(innerHeight - ph - m, r.top + r.height - ph * 0.5));
-      panel.style.left = left + 'px';
-      panel.style.top = top + 'px';
+    // The images start 200px down, or lower if the text runs longer (narrow screens)
+    function fitTop() {
+      const bottom = Math.max(0, ...[...info.children].map(c => c.getBoundingClientRect().bottom));
+      strip.style.setProperty('--top', Math.max(200, Math.ceil(bottom) + 24) + 'px');
     }
+    addEventListener('resize', () => { if (opened) fitTop(); });
 
-    function open(n) {
+    function open(n, push = true) {
       if (opened) return;
       opened = n;
-      const from = n.box.getBoundingClientRect();
+      fillStrip(n.it);
+      const from = rectOf(n.box);
       fly = document.createElement('div');
       fly.className = 'exp-fly';
       const media = mediaFor(n.it);
@@ -287,40 +312,83 @@
       document.body.appendChild(fly);
       n.box.classList.add('is-hidden');
       document.documentElement.classList.add('exp-open');
-      const to = targetRect(ratioOf(n.it));
-      fillPanel(n.it);
-      placePanel(to);
-      flight(from, to, () => panel.classList.add('is-on'));
-      history.replaceState(null, '', '#' + n.it.slug);
+      strip.classList.add('is-on');
+      info.classList.add('is-on');
+      // The text rises in word by word, the other pictures one after another, while the thumbnail flies
+      if (window.IntroIn) {
+        const [text, link] = info.children;
+        const n = text.textContent.trim().split(/\s+/).length;
+        IntroIn.words([text], { delay: 250 });
+        IntroIn.items([link], { delay: 250 + n * 50 }); // whole, so it keeps its underline
+        IntroIn.blocks([...strip.children].slice(1), { delay: 400 });
+      }
+      const f = fly;
+      flight(from, () => rectOf(slot), () => {
+        slot.classList.remove('is-hidden');
+        const v = slot.querySelector('video'), fv = f.querySelector('video');
+        if (v && fv) v.currentTime = fv.currentTime;
+        f.remove();
+        if (fly === f) fly = null;
+      });
+      // Its own entry in the history, so Back (the browser's or the nav's) returns to the grid
+      if (push) history.pushState({ exp: n.it.slug }, '', '#' + n.it.slug);
     }
 
     function shut() {
-      if (!opened || !fly) return;
-      const n = opened;
-      panel.classList.remove('is-on');
+      if (!opened) return;
+      const n = opened, s = slot;
+      // The thumbnail leaves from wherever its slot is now (scrolled off to the left, if need be)
+      if (!fly) {
+        fly = document.createElement('div');
+        fly.className = 'exp-fly';
+        fly.appendChild(mediaFor(n.it));
+        document.body.appendChild(fly);
+      }
+      const from = rectOf(s);
+      s.classList.add('is-hidden');
+      strip.classList.remove('is-on');
+      info.classList.remove('is-on');
       document.documentElement.classList.remove('exp-open');
-      const from = fly.getBoundingClientRect();
       const f = fly;
-      flight(from, () => n.box.getBoundingClientRect(), () => {
+      flight(from, () => rectOf(n.box), () => {
         n.box.classList.remove('is-hidden');
         f.remove();
         if (fly === f) fly = null;
         opened = null;
       });
-      history.replaceState(null, '', location.pathname + location.search);
     }
 
-    backdrop.addEventListener('click', shut);
-    addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
-    addEventListener('resize', () => {
-      if (!opened || !fly || !panel.classList.contains('is-on')) return;
-      const r = targetRect(ratioOf(opened.it));
-      place(fly, r); placePanel(r);
+    // Scrolling: anywhere on the page, scrolling down moves the row sideways (a trackpad's own
+    // sideways swipe works too)
+    addEventListener('wheel', e => {
+      if (!opened) return;
+      e.preventDefault();
+      strip.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    }, { passive: false });
+    // The nav's back arrow, while an experiment is open, closes it
+    window.navBack = { active: () => !!opened, onBack: () => history.back() };
+    // …and its "→" card offers the live experiment, when it's hosted
+    window.navView = { at: () => opened && opened.it.link ? { href: opened.it.link, text: 'Try it live', newTab: true } : null };
+    // Leaving is Back (the browser's, or the nav's arrow above), or Escape; clicking the page doesn't close it
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && opened) history.back();
+      if (!opened) return;
+      if (e.key === 'ArrowRight') strip.scrollBy({ left: innerWidth * 0.5, behavior: still ? 'auto' : 'smooth' });
+      if (e.key === 'ArrowLeft') strip.scrollBy({ left: -innerWidth * 0.5, behavior: still ? 'auto' : 'smooth' });
     });
 
-    // A link straight to an experiment (experiments.html#solved) brings it to the front and opens it
+    // Back and Forward move between the grid and an experiment
+    addEventListener('popstate', () => {
+      const n = nodes.find(n => '#' + n.it.slug === location.hash);
+      if (opened && opened !== n) shut();
+      if (n && !opened) open(n, false);
+    });
+    // A link straight to an experiment (experiments.html#solved) opens it
+    // (the grid goes underneath it in the history, so Back lands there rather than leaving)
     const deep = nodes.find(n => '#' + n.it.slug === location.hash);
-    if (deep) { pos = deep.j; setTimeout(() => open(deep), 400); }
+    if (deep) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => open(deep), 400); }
+    // Otherwise the tiles rise in from the middle outward, the order they were packed in
+    else if (window.IntroIn) IntroIn.blocks(nodes.map(n => n.drift), { delay: 150 });
   })();
   </script>
   <script src="notes.js"></script>

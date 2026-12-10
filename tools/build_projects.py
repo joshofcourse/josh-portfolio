@@ -173,7 +173,7 @@ if missing:
     print(f"Note: {len(missing)} video(s) have no size in assets/video-sizes.json:", *missing, sep="\n  ")
 
 # Layout edits made with the layout admin (layout.js) and applied: per project, the asset order
-# (by src), which assets are half width, and which are hidden. Assets not listed keep their place at the end.
+# (by src), which assets are half width, which are hidden, and the page colour. Assets not listed keep their place at the end.
 LAYOUT_FILE = ROOT / "assets/layout.json"
 layout = json.loads(LAYOUT_FILE.read_text()) if LAYOUT_FILE.exists() else {}
 for p in projects:
@@ -182,6 +182,8 @@ for p in projects:
         continue
     rank = {src: i for i, src in enumerate(lay.get("order", []))}
     p["assets"].sort(key=lambda a: rank.get(a["src"], len(rank)))  # stable: unlisted keep their order
+    if lay.get("color"):
+        p["color"] = lay["color"]  # page colour picked in the layout admin
     half, hidden = set(lay.get("half", [])), set(lay.get("hidden", []))
     for a in p["assets"]:
         if a["src"] in half:

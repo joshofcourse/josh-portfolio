@@ -1,23 +1,23 @@
 {
   "koala": {
     "order": [
-      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/Koala_LogoReveal.mp4",
       "assets/koala/koala-01.webp",
-      "assets/koala/koala-1.webp",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/Koala_LogoReveal.mp4",
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-2.mp4",
       "assets/koala/koala-02.webp",
       "assets/koala/koala-04.webp",
       "assets/koala/thumb.webp",
       "assets/koala/koala-a03.webp",
-      "assets/koala/koala-a06.webp",
-      "assets/koala/koala-a07.webp",
-      "assets/koala/koala-05.webp",
-      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-2.mp4",
       "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-3.mp4",
+      "assets/koala/koala-a06.webp",
+      "assets/koala/koala-05.webp",
+      "assets/koala/koala-a07.webp",
+      "assets/koala/koala-1.webp",
       "assets/koala/koala-b01.webp",
       "assets/koala/koala-b02.webp",
-      "assets/koala/koala-b03.webp",
       "assets/koala/koala-b04.webp",
-      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/joey-surf-sm.mp4"
+      "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/joey-surf-sm.mp4",
+      "assets/koala/koala-b03.webp"
     ],
     "half": [
       "assets/koala/thumb.webp",
@@ -28,7 +28,8 @@
       "assets/koala/thumb.webp",
       "assets/koala/koala-a03.webp",
       "assets/koala/koala-05.webp"
-    ]
+    ],
+    "color": "#c7e337"
   },
   "lovers-by-shan": {
     "order": [
@@ -59,7 +60,8 @@
       "assets/lovers-by-shan/thumb.webp",
       "assets/lovers-by-shan/5.webp",
       "assets/lovers-by-shan/13.webp"
-    ]
+    ],
+    "color": "#c05407"
   },
   "mark-manson": {
     "order": [
@@ -96,7 +98,8 @@
       "assets/mark-manson/330.webp",
       "assets/mark-manson/Frame 1012318327.webp"
     ],
-    "hidden": []
+    "hidden": [],
+    "color": "#e25e32"
   },
   "sophia-amoruso": {
     "order": [
@@ -120,7 +123,8 @@
       "assets/sophia-amoruso/brand-text.webp",
       "assets/sophia-amoruso/photo.webp"
     ],
-    "hidden": []
+    "hidden": [],
+    "color": "#c4c4c4"
   },
   "contrarian-thinking": {
     "order": [
@@ -157,7 +161,8 @@
       "assets/contrarian-thinking/ct-cowbow.webp",
       "assets/contrarian-thinking/ct-export 12.webp",
       "assets/contrarian-thinking/ct-export 13.webp"
-    ]
+    ],
+    "color": "#b5c0c3"
   },
   "arcteryx-rebird": {
     "order": [
@@ -194,8 +199,8 @@
       "assets/pure-sunfarms/psf-export-21.jpg",
       "assets/pure-sunfarms/psf-export-22.jpg",
       "assets/pure-sunfarms/psf-export-11.jpg",
-      "assets/pure-sunfarms/psf-export-12.jpg",
       "assets/pure-sunfarms/psf-export-13.jpg",
+      "assets/pure-sunfarms/psf-export-12.jpg",
       "assets/pure-sunfarms/psf-export-24.jpg",
       "assets/pure-sunfarms/psf-export-25.jpg",
       "assets/pure-sunfarms/psf-export-7.jpg",
@@ -204,8 +209,8 @@
       "assets/pure-sunfarms/psf-export-10.jpg",
       "assets/pure-sunfarms/psf-export-16.jpg",
       "assets/pure-sunfarms/psf-export-17.jpg",
-      "assets/pure-sunfarms/psf-export-18.jpg",
       "assets/pure-sunfarms/psf-export-19.jpg",
+      "assets/pure-sunfarms/psf-export-18.jpg",
       "assets/pure-sunfarms/psf-export-14.jpg",
       "assets/pure-sunfarms/psf-export-15.jpg",
       "assets/pure-sunfarms/psf-export-3.jpg",

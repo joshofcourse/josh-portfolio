@@ -4,7 +4,8 @@
 // one sits on the left at half width.
 //
 // Masonry.build(grid, elements) lays out a grid the first time; Masonry.relayout() redoes every
-// grid (after the column count or window width changes). Sizes come from each image's known
+// grid (after the column count or window width changes). Masonry.order(grid) / setOrder(grid, els)
+// read and change the order of a grid's assets. Sizes come from each image's known
 // width/height; a video counts as 16:9 until its real shape loads, then its grid is redone.
 window.Masonry = (() => {
   const grids = new Map(); // grid -> { items: [{ el, half, ratio }], sig }
@@ -78,9 +79,20 @@ window.Masonry = (() => {
     layout(grid);
   }
 
+  // A grid's assets in their order, and a new order for them (work-drag.js)
+  const order = grid => (grids.get(grid)?.items || []).map(it => it.el);
+  function setOrder(grid, els) {
+    const g = grids.get(grid);
+    if (!g) return;
+    const by = new Map(g.items.map(it => [it.el, it]));
+    g.items = els.map(el => by.get(el)).filter(Boolean);
+    g.sig = ''; // the order changed even if the column pattern didn't
+    layout(grid);
+  }
+
   const relayout = () => grids.forEach((_, grid) => layout(grid));
   let resizeTimer = 0;
   addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 120); });
 
-  return { build, relayout };
+  return { build, relayout, order, setOrder };
 })();

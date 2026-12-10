@@ -10,11 +10,13 @@
   ];
 
   // Figma layout, measured from the hamburger's centre to each card's centre
-  const MENU_OFFSET = { x: -8, y: -96 };
-  const SLIDER_OFFSET = { x: -132.5, y: 5 };
-  const BACK_OFFSET = { x: -75.5, y: -3 };
-  const VIEW_OFFSET = { x: 3.5, y: 58.7 };
+  // Cards sit around the hamburger: menu above, slider / back to the left, "View" below. Each is
+  // the same distance (RING_GAP) from the hamburger's edge, so the gaps read as equal.
+  const RING_GAP = 12;
+  const MENU_SHIFT_X = -8;   // Figma: menu sits a touch left of the hamburger's centre
+  const VIEW_INNER_X = -40.5; // Figma: "View" card's inner edge, from the hamburger's centre
   const STOP_INSET = 3, STOP_SPAN = 69; // Figma: stops run from 3px to 72px along the 75px track
+  const CLOSE_DIST = 160; // menu open: moving the mouse this many px away from it and the hamburger closes it
 
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,7 +38,9 @@
 
   const menu = document.createElement('ul');
   menu.className = 'cmenu';
-  menu.innerHTML = MENU.map(m => `<li><a href="${m.href}">${m.label}</a></li>`).join('');
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const here = page === 'project.html' ? 'index.html' : page; // project pages count as Work
+  menu.innerHTML = MENU.map(m => `<li><a href="${m.href}"${m.href === here ? ' aria-current="page"' : ''}>${m.label}</a></li>`).join('');
 
   // Contextual slider (Figma: picture button + stepped track). A page opts in with
   // window.navSlider = { value: 0..1, stops, onInput(v), off, onToggle(off) }. The knob snaps to
@@ -75,7 +79,8 @@
   }
   if (slider) { setSlider(ctx.value ?? 0.5, false); setSliderOff(!!ctx.off, false); }
 
-  // Contextual back button: a page opts in with window.navBack = { href } (where to go if there's no history)
+  // Contextual back button: a page opts in with window.navBack = { href } (where to go if there's no history).
+  // Optional: active() — show it only while this is true; onBack() — run this instead of navigating.
   let back = null;
   if (window.navBack) {
     back = document.createElement('div');
@@ -88,6 +93,7 @@
     const backLink = back.querySelector('a');
     backLink.addEventListener('click', async e => {
       e.preventDefault();
+      if (window.navBack.onBack) { setMenu(false); window.navBack.onBack(); return; }
       if (window.navBack.prepare) await window.navBack.prepare();
       if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back();
       else location.href = backLink.href;
@@ -97,9 +103,10 @@
   document.body.append(nav, menu);
   if (slider) document.body.append(slider);
   if (back) document.body.append(back);
+  const backOn = () => !!back && (!window.navBack.active || !!window.navBack.active());
 
   // Contextual "View <project> →": a page opts in with window.navView = { at(x, y) } returning
-  // { href, label } for whatever is under (x, y), or null for nothing to view
+  // { href, label, text?, newTab? } for whatever is under (x, y), or null for nothing to view
   const viewCtx = window.navView || null;
   let view = null;
   if (viewCtx) {
@@ -128,24 +135,67 @@
 
   // --- Menu ---
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
-  // Centre an element at (cx, cy), kept inside the viewport
-  function placeAt(el, cx, cy) {
+  // The menu cards keep their Figma layout around the hamburger, mirrored away from any edge
+  // that's too close, and are then nudged so none of them overlap each other or the hamburger
+  // (and all stay inside the window), wherever the hamburger is.
+  const GAP = 8; // least space between nav pieces, and from the window edge
+  // A card's box once tilted
+  function tiltedSize(el) {
+    const a = Math.abs(parseFloat(getComputedStyle(el).getPropertyValue('--tilt')) || 0) * Math.PI / 180;
     const w = el.offsetWidth, h = el.offsetHeight;
-    el.style.left = `${clamp(cx - w / 2, 8, innerWidth - w - 8)}px`;
-    el.style.top = `${clamp(cy - h / 2, 8, innerHeight - h - 8)}px`;
+    return [w * Math.cos(a) + h * Math.sin(a), w * Math.sin(a) + h * Math.cos(a)];
   }
   function placeMenu() {
-    const mh = menu.offsetHeight;
-    // Flip below when there isn't room above
-    const top = y + MENU_OFFSET.y - mh / 2 < 8 ? y - MENU_OFFSET.y : y + MENU_OFFSET.y;
-    placeAt(menu, x + MENU_OFFSET.x, top);
-    if (slider) placeAt(slider, x + SLIDER_OFFSET.x, y + SLIDER_OFFSET.y);
-    if (back) placeAt(back, x + BACK_OFFSET.x, y + BACK_OFFSET.y);
-    if (view) {
-      // Below the hamburger, or above it when the menu had to flip below
-      const flipped = top !== y + MENU_OFFSET.y;
-      // Left edge stays where Figma's 88px "View" card starts, so longer titles grow to the right (away from the slider)
-      placeAt(view, x + VIEW_OFFSET.x - 44 + view.offsetWidth / 2, flipped ? y - VIEW_OFFSET.y : y + VIEW_OFFSET.y);
+    const size = new Map([menu, slider, backOn() && back, view].filter(Boolean).map(el => [el, tiltedSize(el)]));
+    const R = 24 + RING_GAP; // hamburger radius plus the gap
+    const [mw, mh] = size.get(menu);
+    // Flip below when there isn't room above; to the right when there isn't room on the left
+    const sy = y - R - mh < GAP ? -1 : 1;
+    const side = slider || (backOn() && back); // only one of them is on a page
+    const sx = side && x - R - size.get(side)[0] < GAP ? -1 : 1;
+    let menuX = x + sx * MENU_SHIFT_X;
+    const rest = [];
+    if (side) rest.push([side, x - sx * (R + size.get(side)[0] / 2), y]);
+    // "View": below the hamburger (above when the menu flipped below). Its inner edge stays put,
+    // so longer titles grow away from the slider.
+    if (view && viewing) {
+      const [vw, vh] = size.get(view);
+      const vy = y + sy * (R + vh / 2);
+      const fitsY = sy > 0 ? vy + vh / 2 <= innerHeight - GAP : vy - vh / 2 >= GAP;
+      const besideFits = sx > 0 ? x + R + vw <= innerWidth - GAP : x - R - vw >= GAP;
+      if (fitsY) rest.push([view, x + sx * (VIEW_INNER_X + vw / 2), vy]);
+      else if (besideFits) {
+        // No room opposite the menu (hamburger near the top or bottom edge): beside it instead, on
+        // the side away from the slider, with the menu moved over so its corner clears it
+        rest.push([view, x + sx * (R + vw / 2), y]);
+        const over = sx * MENU_SHIFT_X + mw / 2 - (R - GAP);
+        if (over > 0) menuX -= sx * over;
+      } else {
+        // A corner: next to the menu on the slider's side, level with the menu's edge nearest the hamburger
+        rest.push([view, menuX - sx * (mw / 2 + GAP + vw / 2), y - sy * (R + vh / 2)]);
+      }
+    }
+    const want = [[menu, menuX, y - sy * (R + mh / 2)], ...rest];
+
+    const placed = [{ l: x - 24, t: y - 24, r: x + 24, b: y + 24 }]; // the hamburger
+    const W = innerWidth, H = innerHeight;
+    for (const [el, cx, cy] of want) {
+      const [w, h] = size.get(el);
+      let l = clamp(cx - w / 2, GAP, W - w - GAP), t = clamp(cy - h / 2, GAP, H - h - GAP);
+      const hits = (l, t) => placed.filter(o => l < o.r + GAP && l + w > o.l - GAP && t < o.b + GAP && t + h > o.t - GAP);
+      const fits = (l, t) => l >= GAP && l + w <= W - GAP && t >= GAP && t + h <= H - GAP;
+      for (let i = 0; i < 8 && hits(l, t).length; i++) {
+        // Every push that clears one of the cards it's touching. Best: clear of all of them and
+        // inside the window, then the shortest move.
+        const moves = hits(l, t).flatMap(o => [[o.r + GAP, t], [o.l - GAP - w, t], [l, o.b + GAP], [l, o.t - GAP - h]])
+          .map(([nl, nt]) => ({ nl, nt, score: (hits(nl, nt).length ? 2 : 0) + (fits(nl, nt) ? 0 : 1), d: Math.hypot(nl - l, nt - t) }))
+          .sort((a, b) => a.score - b.score || a.d - b.d);
+        ({ nl: l, nt: t } = moves[0]);
+      }
+      placed.push({ l, t, r: l + w, b: t + h });
+      // The tilted box is centred on the element's own box
+      el.style.left = `${l + (w - el.offsetWidth) / 2}px`;
+      el.style.top = `${t + (h - el.offsetHeight) / 2}px`;
     }
   }
   let sliding = false;
@@ -157,13 +207,19 @@
       const target = open ? viewCtx.at(x, y) : null;
       nav.style.pointerEvents = '';
       viewing = !!target;
-      if (target) { viewLink.href = target.href; viewLink.firstElementChild.textContent = target.label ? `View ${target.label}` : 'View'; }
+      if (target) {
+        viewLink.href = target.href;
+        // text: the card's own words (default "View <label>"); newTab: open it in a new tab
+        viewLink.firstElementChild.textContent = target.text || (target.label ? `View ${target.label}` : 'View');
+        if (target.newTab) { viewLink.target = '_blank'; viewLink.rel = 'noopener'; }
+        else { viewLink.removeAttribute('target'); viewLink.removeAttribute('rel'); }
+      }
     }
     if (open) placeMenu();
     nav.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('is-open', open);
     if (slider) slider.classList.toggle('is-open', open);
-    if (back) back.classList.toggle('is-open', open);
+    if (back) back.classList.toggle('is-open', open && backOn());
     if (view) view.classList.toggle('is-open', open && viewing);
     if (!open) sliding = false;
   }
@@ -239,9 +295,25 @@
     const i = d.indexOf(Math.min(...d));
     return i === 0 ? [l, py] : i === 1 ? [rt, py] : i === 2 ? [px, t] : [px, b];
   }
+  // Round keep-out zones: an element with data-cnav-gap="20" keeps the hamburger's edge at least that
+  // many px from it. Near one, the hamburger sits on the zone's edge, on the cursor's side, and slides
+  // round it as the mouse moves
+  function keepOut(px, py) {
+    for (const el of document.querySelectorAll('[data-cnav-gap]')) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const reach = Math.max(r.width, r.height) / 2 + 24 + (+el.dataset.cnavGap || 0);
+      const d = Math.hypot(px - cx, py - cy);
+      if (d < reach) return d < 0.5 ? [cx - reach, cy] : [cx + (px - cx) / d * reach, cy + (py - cy) / d * reach];
+    }
+    return null;
+  }
   function updateLink() {
+    const zone = keepOut(mx, my);
+    if (zone) { hoverLink = null; park = zone; return; }
     const a = pageLinkAt(mx, my);
-    if (a === hoverLink) return;
+    if (a === hoverLink && !(park && !a)) return;
     hoverLink = a;
     park = a ? outside(a.getBoundingClientRect(), mx, my) : null;
   }
@@ -250,8 +322,19 @@
     mx = e.clientX; my = e.clientY;
     if (!seen) { seen = true; x = mx; y = my; nav.style.opacity = ''; }
     if (sliding) setSlider(sliderValueAt(mx), true);
+    else if (open && farFromMenu(mx, my)) setMenu(false);
     updateLink();
   });
+  // Is (px, py) more than CLOSE_DIST from the hamburger and every open card?
+  function farFromMenu(px, py) {
+    if (Math.hypot(px - x, py - y) <= 24 + CLOSE_DIST) return false;
+    return [menu, slider, back, view].every(c => {
+      if (!c || !c.classList.contains('is-open')) return true;
+      const r = c.getBoundingClientRect();
+      const dx = Math.max(r.left - px, 0, px - r.right), dy = Math.max(r.top - py, 0, py - r.bottom);
+      return Math.hypot(dx, dy) > CLOSE_DIST;
+    });
+  }
   addEventListener('scroll', updateLink, { passive: true });
   document.addEventListener('pointerleave', () => { if (!stuck) { nav.style.opacity = '0'; seen = false; } });
   addEventListener('resize', () => {
@@ -283,8 +366,27 @@
   function stopRing() {
     cancelAnimationFrame(holdRaf);
     clearTimeout(holdTimer);
-    nav.classList.remove('is-holding');
+    nav.classList.remove('is-holding', 'is-bouncing');
     setProgress(0);
+  }
+  // A click (not a hold): the ring springs a quarter and back, from wherever the press had got
+  // it to. Following the mouse it fills to a quarter and empties; stuck (full ring) it unwinds a
+  // quarter and fills again.
+  const easeOutCubic = t => 1 - (1 - t) ** 3;
+  function bounceRing() {
+    const from = 1 - parseFloat(progress.style.strokeDashoffset || C) / C;
+    stopRing();
+    if (reduceMotion) return;
+    const REST = stuck ? 1 : 0, PEAK = stuck ? 0.75 : 0.25;
+    const UP = 200, DOWN = 340, t0 = performance.now();
+    nav.classList.add('is-bouncing');
+    (function step(now) {
+      const t = now - t0;
+      if (t < UP) setProgress(from + (PEAK - from) * easeOutCubic(t / UP));
+      else if (t < UP + DOWN) setProgress(PEAK + (REST - PEAK) * easeInOutQuart((t - UP) / DOWN));
+      else { stopRing(); return; }
+      holdRaf = requestAnimationFrame(step);
+    })(t0);
   }
   const easeInOutQuart = t => t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
   // Sticking: the ring fills. Unsticking: it starts full and unwinds.
@@ -337,7 +439,7 @@
     sliding = false;
     if (!pressing) return;
     pressing = false;
-    stopRing();
+    if (!held) bounceRing(); else stopRing();
     swallowClick = true;           // the hamburger had this click, not what's beneath it
     if (!held) setMenu(true);      // a click, not a hold: open the menu
   });

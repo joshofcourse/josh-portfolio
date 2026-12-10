@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About — Josh Portfolio</title>
   <link rel="stylesheet" href="nav.css">
+  <script>/* the typeface the text drop last left the site in (text-drop.js), on every page */ if (sessionStorage.getItem('font') === 'serif') document.documentElement.classList.add('is-serif');</script>
   <!-- Hide the load-in text (data-intro) until intro-in.js animates it; never longer than 4s -->
   <script>document.documentElement.classList.add('intro-pending'); setTimeout(() => document.documentElement.classList.remove('intro-pending'), 4000);</script>
 </head>
@@ -13,8 +14,11 @@
     <a class="site-header__name" href="index.html" data-intro>Josh Mann</a>
     <h1 class="page-title">About</h1>
   </header>
-  <p class="site-intro" data-intro>Principal designer and executional creative director at <a href="https://www.raredays.com" target="_blank" rel="noopener">Rare Days</a></p>
-  <p class="site-intro" data-intro>I’m sorry, I have nothing else to add.</p>
+  <div class="site-intros">
+    <p class="site-intro" data-intro>Principal designer and executional creative director at <a href="https://www.raredays.com" target="_blank" rel="noopener">Rare Days</a>.</p>
+    <p class="site-intro" data-intro>I’m sorry, I have nothing else to add.</p>
+    <a class="site-contact" href="mailto:josh@studiomann.co" data-intro>josh@studiomann.co</a>
+  </div>
   <script src="intro-in.js"></script>
   <script src="notes.js"></script>
   <script src="warp.js"></script>

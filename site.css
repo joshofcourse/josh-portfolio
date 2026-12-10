@@ -25,13 +25,13 @@ html.is-list .project__title.is-previewing { position: relative; z-index: 3; }
 .list-preview > * { display: block; width: 100%; height: auto; border-radius: 4px; }
 html:not(.is-list) .list-preview { display: none; }
 
-/* Title left; caption starts at the page's centre line plus half the 16px gutter, like the image columns, its last line on the title's baseline */
+/* Title left; caption starts at the page's centre line plus half the 8px gutter, like the image columns, its last line on the title's baseline */
 .project__head {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px;
   align-items: last baseline; margin: 0 0 32px;
 }
 .project__head > :first-child { justify-self: start; }
-.project__caption, .project__agency { grid-row: 1; grid-column: 2; margin: 0; font: 400 24px/normal var(--font); }
+.project__caption, .project__agency { grid-row: 1; grid-column: 2; margin: 0; font: var(--weight) 24px/normal var(--font); }
 /* "With <agency>": same cell as the caption, hugging the right edge */
 .project__agency { justify-self: end; text-align: right; }
 @media (max-width: 700px) {
@@ -41,7 +41,7 @@ html:not(.is-list) .list-preview { display: none; }
 }
 .project__title {
   display: inline-block; margin: 0;
-  font: 400 80px/1 var(--font);
+  font: var(--weight) 80px/1 var(--font);
   color: inherit; text-decoration: none;
 }
 
@@ -73,12 +73,12 @@ html:not(.is-list) .list-preview { display: none; }
 .project-intro {
   display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
   max-width: 1200px; margin: 0 auto; padding-top: 152px; /* title's top 195px down the page */
-  font: 400 80px/1.2 var(--font);
+  font: var(--weight) 80px/1.2 var(--font);
 }
 .project-intro__title, .project-intro__year { margin: 0; font: inherit; }
 .project-intro__year { white-space: nowrap; }
 .project-intro + .stack { padding-top: 38px; }
-.stack > .project-text { border-radius: 0; font-family: var(--font); font-weight: 400; }
+.stack > .project-text { border-radius: 0; font-family: var(--font); font-weight: var(--weight); }
 .project-details {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 72px; /* four equal columns */
   margin: 12px 0 42px; /* 28px below the asset above, 58px above the next (with the 16px gap) */
@@ -99,7 +99,7 @@ html:not(.is-list) .list-preview { display: none; }
   .project-desc { font-size: 19px; }
 }
 
-.missing { padding: 228px 16px; text-align: center; font: 400 16px/1.4 var(--font); }
+.missing { padding: 228px 16px; text-align: center; font: var(--weight) 16px/1.4 var(--font); }
 .missing a { color: inherit; }
 
 /* Leaving for a project page: the melt overlay is left out of the transition's snapshot */

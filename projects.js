@@ -3,7 +3,7 @@ window.PROJECTS = [
  {
   "slug": "koala",
   "title": "Koala",
-  "color": "#d0e359",
+  "color": "#c7e337",
   "caption": [
    "2026",
    "Branding"
@@ -39,22 +39,22 @@ window.PROJECTS = [
   },
   "assets": [
    {
-    "type": "video",
-    "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/Koala_LogoReveal.mp4",
-    "w": 1920,
-    "h": 1080
-   },
-   {
     "type": "image",
     "src": "assets/koala/koala-01.webp",
     "w": 2752,
     "h": 1704
    },
    {
-    "type": "image",
-    "src": "assets/koala/koala-1.webp",
-    "w": 2064,
-    "h": 1278
+    "type": "video",
+    "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/Koala_LogoReveal.mp4",
+    "w": 1920,
+    "h": 1080
+   },
+   {
+    "type": "video",
+    "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-2.mp4",
+    "w": 1920,
+    "h": 1080
    },
    {
     "type": "image",
@@ -84,15 +84,14 @@ window.PROJECTS = [
     "hidden": true
    },
    {
-    "type": "image",
-    "src": "assets/koala/koala-a06.webp",
-    "w": 1344,
-    "h": 1812,
-    "half": true
+    "type": "video",
+    "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-3.mp4",
+    "w": 1920,
+    "h": 1080
    },
    {
     "type": "image",
-    "src": "assets/koala/koala-a07.webp",
+    "src": "assets/koala/koala-a06.webp",
     "w": 1344,
     "h": 1812,
     "half": true
@@ -105,16 +104,17 @@ window.PROJECTS = [
     "hidden": true
    },
    {
-    "type": "video",
-    "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-2.mp4",
-    "w": 1920,
-    "h": 1080
+    "type": "image",
+    "src": "assets/koala/koala-a07.webp",
+    "w": 1344,
+    "h": 1812,
+    "half": true
    },
    {
-    "type": "video",
-    "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Clients/Koala/koala-clip-3.mp4",
-    "w": 1920,
-    "h": 1080
+    "type": "image",
+    "src": "assets/koala/koala-1.webp",
+    "w": 2064,
+    "h": 1278
    },
    {
     "type": "image",
@@ -130,12 +130,6 @@ window.PROJECTS = [
    },
    {
     "type": "image",
-    "src": "assets/koala/koala-b03.webp",
-    "w": 2752,
-    "h": 1704
-   },
-   {
-    "type": "image",
     "src": "assets/koala/koala-b04.webp",
     "w": 2752,
     "h": 1704
@@ -145,13 +139,19 @@ window.PROJECTS = [
     "src": "https://raredays-assets.s3.ca-central-1.amazonaws.com/Case+Studies/Koala/joey-surf-sm.mp4",
     "w": 1920,
     "h": 1080
+   },
+   {
+    "type": "image",
+    "src": "assets/koala/koala-b03.webp",
+    "w": 2752,
+    "h": 1704
    }
   ]
  },
  {
   "slug": "mark-manson",
   "title": "Mark Manson",
-  "color": "#ef6933",
+  "color": "#e25e32",
   "caption": [
    "2026",
    "Branding"
@@ -348,7 +348,7 @@ window.PROJECTS = [
  {
   "slug": "lovers-by-shan",
   "title": "Lovers by Shan",
-  "color": "#2a5bb0",
+  "color": "#c05407",
   "caption": [
    "2026",
    "Branding"
@@ -498,7 +498,7 @@ window.PROJECTS = [
  {
   "slug": "sophia-amoruso",
   "title": "Sophia Amoruso",
-  "color": "#e05a3a",
+  "color": "#c4c4c4",
   "caption": [
    "2026",
    "Website"
@@ -627,7 +627,7 @@ window.PROJECTS = [
  {
   "slug": "contrarian-thinking",
   "title": "Contrarian Thinking",
-  "color": "#b3241f",
+  "color": "#b5c0c3",
   "caption": [
    "2025",
    "Branding, Website"
@@ -1235,13 +1235,13 @@ window.PROJECTS = [
    },
    {
     "type": "image",
-    "src": "assets/pure-sunfarms/psf-export-12.jpg",
+    "src": "assets/pure-sunfarms/psf-export-13.jpg",
     "w": 6080,
     "h": 3420
    },
    {
     "type": "image",
-    "src": "assets/pure-sunfarms/psf-export-13.jpg",
+    "src": "assets/pure-sunfarms/psf-export-12.jpg",
     "w": 6080,
     "h": 3420
    },
@@ -1301,13 +1301,13 @@ window.PROJECTS = [
    },
    {
     "type": "image",
-    "src": "assets/pure-sunfarms/psf-export-18.jpg",
+    "src": "assets/pure-sunfarms/psf-export-19.jpg",
     "w": 6080,
     "h": 3420
    },
    {
     "type": "image",
-    "src": "assets/pure-sunfarms/psf-export-19.jpg",
+    "src": "assets/pure-sunfarms/psf-export-18.jpg",
     "w": 6080,
     "h": 3420
    },

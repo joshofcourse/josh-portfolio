@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project — Josh Portfolio</title>
   <link rel="stylesheet" href="nav.css">
+  <script>/* the typeface the text drop last left the site in (text-drop.js), on every page */ if (sessionStorage.getItem('font') === 'serif') document.documentElement.classList.add('is-serif');</script>
   <link rel="stylesheet" href="site.css">
   <!-- Don't paint until the script above #built has laid out the assets. Otherwise Chrome can show
        the page before its first image exists, and the page transition has nothing to land on. -->
@@ -160,7 +161,9 @@
       if (el) el.style.viewTransitionName = 'hero';
     };
     addEventListener('pageswap', e => {
-      if (!e.viewTransition || !e.activation || !isWork(e.activation.entry.url)) return;
+      if (!e.viewTransition || !e.activation) return;
+      // Anywhere but the Work page (About, Experiments…): no flight, straight to the new page
+      if (!isWork(e.activation.entry.url)) { e.viewTransition.skipTransition(); return; }
       if (listView()) { nameHero(null); return; } // the Work page is a list: no image to fly back to
       const el = backHero || onScreen();
       if (!el) return;

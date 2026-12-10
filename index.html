@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Work — Josh Portfolio</title>
   <link rel="stylesheet" href="nav.css">
+  <script>/* the typeface the text drop last left the site in (text-drop.js), on every page */ if (sessionStorage.getItem('font') === 'serif') document.documentElement.classList.add('is-serif');</script>
   <link rel="stylesheet" href="site.css">
   <!-- Don't paint until the script above #built has laid out the assets. Otherwise Chrome can show
        the page before its first image exists, and the page transition has nothing to land on. -->
@@ -17,12 +18,16 @@
   <header class="site-header">
     <a class="site-header__name" href="index.html" data-intro>Josh Mann</a>
     <h1 class="page-title">Work</h1>
+    <button class="text-drop" type="button" aria-label="Drop the text" title="Drop the text" data-cnav-avoid data-cnav-gap="20"></button>
   </header>
-  <p class="site-intro" data-intro>Principal designer and executional creative director at <a href="https://www.raredays.com" target="_blank" rel="noopener">Rare Days</a></p>
+  <div class="site-intros">
+    <p class="site-intro" data-intro>Principal designer and executional creative director at <a href="https://www.raredays.com" target="_blank" rel="noopener">Rare Days</a></p>
+  </div>
   <main class="work" id="work"></main>
 
   <script src="projects.js"></script>
   <script src="media.js"></script>
+  <script src="preload.js"></script>
   <script src="masonry.js"></script>
   <script>
     // Image size: the menu's slider steps through five column counts (left = smaller, right = bigger)
@@ -106,7 +111,12 @@
       // List view: the only image on screen is the hover preview, and only for the hovered project
       if (document.documentElement.classList.contains('is-list')) return slug && slug === previewSlug ? preview : null;
       const i = window.PROJECTS.findIndex(p => p.slug === slug);
-      return i < 0 ? null : work.children[i].querySelector('.project__asset'); // the first asset sits top-left
+      if (i < 0) return null;
+      // The asset the project page opens with (its first), wherever it sits in this grid now: a
+      // reordered grid (work-drag.js, or a layout draft) may have moved it from the top-left
+      const first = window.PROJECTS[i].assets.find(a => !a.hidden);
+      const els = [...work.children[i].querySelectorAll('.project__asset')];
+      return (first && els.find(el => el.dataset.src === first.src)) || els[0] || null;
     };
     const clearHeroes = () => document.querySelectorAll('.project__asset, .list-preview').forEach(el => (el.style.viewTransitionName = ''));
     const setHero = (el, vt) => {
@@ -334,10 +344,22 @@
     };
   </script>
   <script src="intro-in.js"></script>
+  <script>
+    // Preloader hand-off: the first project whose opening image is on screen gets the flying
+    // thumbnail; every other image on screen warps down into place
+    if (window.Preload && Preload.active) {
+      const vis = el => { const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
+      const target = firsts.find(vis) || null;
+      const others = [...document.querySelectorAll('.project__asset')].filter(el => el !== target && vis(el));
+      Preload.finish(target, others, IntroIn.intro);
+    }
+  </script>
   <div id="built" hidden></div><!-- the page waits for this before its first paint (see <head>) -->
   <script src="melt.js"></script>
   <script src="notes.js"></script>
   <script src="warp.js"></script>
   <script src="nav.js"></script>
+  <script src="work-drag.js"></script>
+  <script src="text-drop.js"></script>
 </body>
 </html>

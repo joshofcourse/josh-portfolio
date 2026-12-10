@@ -3,6 +3,7 @@
 //   - ½ makes an asset half width; two halves in a row sit side by side
 //   - ↑ ↓ nudge an asset one place
 //   - Hide takes an asset off the page (it stays here, faded, so Show brings it back)
+//   - the colour swatch in the bottom bar sets the page's background colour (the Work page uses it too)
 // Edits are a draft: they're saved to assets/layout-draft.json (through tools/serve.py) and only
 // show while edit mode is on. Turning it off shows the live page. Ask Claude to apply the draft;
 // it moves into assets/layout.json and projects.js is rebuilt.
@@ -17,7 +18,7 @@
 
   const API = '/__layout', LOCAL = 'layout-draft', ON = 'layout-admin-on';
   const pick = key => project.assets.filter(a => a[key]).map(a => a.src);
-  const live = { order: project.assets.map(a => a.src), half: pick('half'), hidden: pick('hidden') };
+  const live = { order: project.assets.map(a => a.src), half: pick('half'), hidden: pick('hidden'), color: (project.color || '').toLowerCase() };
   let drafts = {}, server = true, editing = false;
 
   // ---------------------------------------------------------------- Styles
@@ -48,6 +49,11 @@
     }
     .ly-bar button:hover { background: #dfded6; }
     .ly-bar button:disabled { opacity: .4; cursor: default; }
+    .ly-color { display: flex; align-items: center; gap: 6px; padding: 0 4px; cursor: pointer; }
+    .ly-color input { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+    .ly-color input::-webkit-color-swatch-wrapper { padding: 0; }
+    .ly-color input::-webkit-color-swatch { border: 1px solid rgba(0,0,0,.15); border-radius: 50%; }
+    .ly-color input::-moz-color-swatch { border: 1px solid rgba(0,0,0,.15); border-radius: 50%; }
     html.ly-editing .cnav, html.ly-editing .cmenu, html.ly-editing .cslider, html.ly-editing .cback,
     html.ly-editing .cview, html.ly-editing .melt { display: none !important; }
     html.ly-editing #stack > * { cursor: grab; outline: 1px dashed rgba(29,29,31,.35); outline-offset: -1px; }
@@ -84,6 +90,7 @@
     <div class="ly-bar">
       <button type="button" data-act="done">Done</button>
       <button type="button" data-act="reset">Revert to live</button>
+      <label class="ly-color" title="Page colour"><input type="color" aria-label="Page colour"> Page colour</label>
       <span class="ly-bar__status"></span>
     </div>`;
   const layer = document.createElement('div');
@@ -92,13 +99,15 @@
   layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0';
   document.body.append(ui, layer);
   const toggle = ui.querySelector('.ly-toggle'), status = ui.querySelector('.ly-bar__status'), resetBtn = ui.querySelector('[data-act=reset]');
+  const colorInput = ui.querySelector('.ly-color input');
 
   // ---------------------------------------------------------------- State
   const items = () => [...stack.children].filter(el => el.dataset.src);
   const having = cls => items().filter(el => el.classList.contains(cls)).map(el => el.dataset.src);
-  const current = () => ({ order: items().map(el => el.dataset.src), half: having('is-half'), hidden: having('is-hidden') });
+  const current = () => ({ order: items().map(el => el.dataset.src), half: having('is-half'), hidden: having('is-hidden'), color: colorInput.value.toLowerCase() });
   const sameSet = (a = [], b = []) => [...a].sort().join('\n') === [...b].sort().join('\n');
-  const same = (a, b) => a.order.join('\n') === b.order.join('\n') && sameSet(a.half, b.half) && sameSet(a.hidden, b.hidden);
+  const same = (a, b) => a.order.join('\n') === b.order.join('\n') && sameSet(a.half, b.half) && sameSet(a.hidden, b.hidden)
+    && (a.color || live.color) === (b.color || live.color);
 
   function show(state) {
     const bySrc = new Map(items().map(el => [el.dataset.src, el]));
@@ -109,8 +118,20 @@
       el.classList.toggle('is-half', half.has(el.dataset.src));
       el.classList.toggle('is-hidden', hidden.has(el.dataset.src));
     }
+    paint(state.color || live.color);
     place();
   }
+  // The page's background colour, with white text when it's dark (as project.html does on load)
+  function paint(color) {
+    if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
+    colorInput.value = color;
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16) / 255)
+      .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    document.documentElement.style.background = color;
+    document.body.style.setProperty('--page-bg', color);
+    document.body.classList.toggle('is-dark', 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.22);
+  }
+  colorInput.addEventListener('input', () => { paint(colorInput.value); commit(); });
 
   function changes(state) {
     const moved = state.order.filter((src, i) => live.order[i] !== src).length;
@@ -126,6 +147,7 @@
     if (moved) bits.push(`${moved} moved`);
     if (sized) bits.push(`${sized} resized`);
     if (hid) bits.push(`${hid} hidden/shown`);
+    if ((s.color || live.color) !== live.color) bits.push('colour changed');
     status.textContent = `${bits.join(', ')} · ${saved ? (server ? 'draft saved — ask Claude to apply' : 'draft saved in this browser only') : 'saving…'}`;
   }
 
